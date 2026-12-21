@@ -22,6 +22,8 @@ typedef struct MenuPanel {
     void (*update)(void *context, uint32_t now_ms);
     void (*draw)(void *context, Canvas *canvas, Rect area);
     void *context;
+    bool (*shown)(const void *context);
+    const void *shown_context;
 } MenuPanel;
 
 typedef struct MenuConfig {

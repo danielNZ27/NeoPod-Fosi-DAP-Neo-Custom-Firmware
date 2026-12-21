@@ -58,6 +58,13 @@ static ScreenAction select_item(void *context, int index)
     return item->select != NULL ? item->select(item->context) : screen_action_none();
 }
 
+static bool panel_shown(const MenuScreen *menu)
+{
+    const MenuPanel *panel = &menu->config.panel;
+    return !menu->config.theme->ipod && panel->width > 0 &&
+           (panel->shown == NULL || panel->shown(panel->shown_context));
+}
+
 static ScreenAction handle_key(void *context, KeyEvent event, uint32_t now_ms)
 {
     MenuScreen *menu = context;
@@ -69,6 +76,10 @@ static void enter(void *context, uint32_t now_ms)
 {
     MenuScreen *menu = context;
     menu->now_ms = now_ms;
+    int count = item_count(menu);
+    if (count > 0 && menu->list.selected >= count) {
+        list_view_select(&menu->list, count - 1, now_ms);
+    }
     list_view_restart_marquee(&menu->list, now_ms);
 }
 
@@ -79,11 +90,16 @@ static void update(void *context, uint32_t now_ms)
     const MenuPanel *panel = &menu->config.panel;
     const Theme *theme = menu->config.theme;
     int height = theme_content_area(theme).height;
-    if (!theme->ipod && theme->metrics.screen_height > theme->metrics.screen_width && panel->width > 0) {
+    if (panel_shown(menu) && theme->metrics.screen_height > theme->metrics.screen_width) {
         height -= 180;
     }
-    menu->list.visible_rows = height / theme->metrics.row_height;
-    if (panel->width > 0 && panel->update != NULL) {
+    int rows = height / theme->metrics.row_height;
+    if (rows != menu->list.visible_rows) {
+        menu->list.visible_rows = rows;
+        list_view_select(&menu->list, menu->list.selected, now_ms);
+    }
+    if (panel->width > 0 && panel->update != NULL &&
+        (panel->shown == NULL || panel->shown(panel->shown_context))) {
         panel->update(panel->context, now_ms);
     }
 }
@@ -100,7 +116,7 @@ static void draw(void *context, Canvas *canvas)
     const MenuPanel *panel = &menu->config.panel;
     Rect content = theme_content_area(theme);
     header_draw(canvas, theme, menu->config.title);
-    if (theme->ipod || panel->width <= 0 || panel->draw == NULL) {
+    if (!panel_shown(menu) || panel->draw == NULL) {
         list_view_draw(&menu->list, canvas, content, menu->now_ms);
         return;
     }

@@ -39,6 +39,11 @@ typedef enum SideButtons {
     SIDE_BUTTONS_HYBRID
 } SideButtons;
 
+typedef enum MenuLayout {
+    MENU_LAYOUT_GROUPED,
+    MENU_LAYOUT_SINGLE
+} MenuLayout;
+
 enum {
     GAIN_LEVEL_COUNT = GAIN_HIGH + 1,
     OUTPUT_JACK_COUNT = OUTPUT_BALANCED + 1,
@@ -56,6 +61,7 @@ enum {
     BUTTON_COLOR_COUNT = 9,
     THEME_COUNT = 2,
     SIDE_BUTTONS_COUNT = SIDE_BUTTONS_HYBRID + 1,
+    MENU_LAYOUT_COUNT = MENU_LAYOUT_SINGLE + 1,
     SETTINGS_FILE_SIZE = 256,
     SETTINGS_LEGACY_FILE_SIZE = 24
 };
@@ -87,6 +93,7 @@ typedef struct Settings {
     uint8_t button_color;
     SideButtons side_buttons;
     uint8_t theme;
+    MenuLayout menu_layout;
 } Settings;
 
 Settings settings_defaults(void);

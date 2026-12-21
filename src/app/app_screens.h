@@ -26,13 +26,15 @@
 #include "ui/toast.h"
 
 enum {
+    MUSIC_ITEM_COUNT = 9,
 #if (defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)) && !defined(ECHO_JACK_DIAGNOSTICS)
-    HOME_ITEM_COUNT = 5,
+    HOME_ITEM_COUNT = 5 + MUSIC_ITEM_COUNT,
+#elif defined(ECHO_JACK_DIAGNOSTICS)
+    HOME_ITEM_COUNT = 6 + MUSIC_ITEM_COUNT,
 #else
     HOME_ITEM_COUNT = 6,
 #endif
     SHELF_COUNT = 2,
-    MUSIC_ITEM_COUNT = 9,
     DIAGNOSTICS_ITEM_COUNT = 33,
     START_PATH_CAPACITY = 2
 };
@@ -121,6 +123,8 @@ typedef struct AppScreens {
     Core1DecodeOption core1_decode;
     Core1AccelOption core1_accel;
     MenuItem home_items[HOME_ITEM_COUNT];
+    const Player *player;
+    const Settings *settings_in_use;
     HomeArt home_art;
     MenuItem music_items[MUSIC_ITEM_COUNT];
     MenuItem diagnostics_items[DIAGNOSTICS_ITEM_COUNT];

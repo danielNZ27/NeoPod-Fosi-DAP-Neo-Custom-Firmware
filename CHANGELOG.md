@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add **Settings → Display & Controls → Main menu**: "Single list" puts the Music entries, Now Playing and Settings into one menu. "Grouped" (default) keeps the current menus.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

@@ -44,6 +44,17 @@ static bool player_has_track(const void *context)
     return player_status(context).has_track;
 }
 
+static bool single_menu(const void *context)
+{
+    const Settings *settings = context;
+    return settings->menu_layout == MENU_LAYOUT_SINGLE;
+}
+
+static bool grouped_menu(const void *context)
+{
+    return !single_menu(context);
+}
+
 MenuItem app_screens_open_item(const char *label, Screen *target)
 {
     return (MenuItem){.label = label,
@@ -174,15 +185,26 @@ static void build_home(AppScreens *screens, AppScreensContext context)
 {
     const Theme *theme = context.theme;
 #if defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)
-    screens->home_items[0] = app_screens_open_item("Now Playing", &screens->now_playing.screen);
-    screens->home_items[0].shown = player_has_track;
-    screens->home_items[0].shown_context = context.player;
-    screens->home_items[1] = app_screens_open_item("Music", &screens->music.screen);
-    screens->home_items[2] = shelf_item(screens, context, SPOKEN_AUDIOBOOK);
-    screens->home_items[3] = shelf_item(screens, context, SPOKEN_PODCAST);
-    screens->home_items[4] = app_screens_open_item("Settings", &screens->settings.menu.screen);
+    const Settings *settings = &context.settings->settings;
+    MenuItem *item = screens->home_items;
+    *item = app_screens_open_item("Now Playing", &screens->now_playing.screen);
+    item->shown = player_has_track;
+    item->shown_context = context.player;
+    item++;
+    for (int index = 0; index < MUSIC_ITEM_COUNT; index++, item++) {
+        *item = screens->music_items[index];
+        item->shown = single_menu;
+        item->shown_context = settings;
+    }
+    *item = app_screens_open_item("Music", &screens->music.screen);
+    item->shown = grouped_menu;
+    item->shown_context = settings;
+    item++;
+    *item++ = shelf_item(screens, context, SPOKEN_AUDIOBOOK);
+    *item++ = shelf_item(screens, context, SPOKEN_PODCAST);
+    *item++ = app_screens_open_item("Settings", &screens->settings.menu.screen);
 #ifdef ECHO_JACK_DIAGNOSTICS
-    screens->home_items[5] = app_screens_open_item("Diagnostics", &screens->diagnostics.screen);
+    *item = app_screens_open_item("Diagnostics", &screens->diagnostics.screen);
 #endif
 #else
     screens->home_items[0] = app_screens_open_item("Music", &screens->music.screen);
@@ -207,7 +229,9 @@ static void build_home(AppScreens *screens, AppScreensContext context)
                        .panel = {.width = HOME_ART_WIDTH,
                                  .update = home_art_update,
                                  .draw = home_art_draw,
-                                 .context = &screens->home_art}};
+                                 .context = &screens->home_art,
+                                 .shown = grouped_menu,
+                                 .shown_context = &context.settings->settings}};
     menu_screen_init(&screens->home, home);
 }
 
@@ -223,6 +247,8 @@ Screen *app_screens_init(AppScreens *screens, AppScreensContext context)
                                     .theme = theme,
                                     .covers = context.covers,
                                     .up_next = up_next_screen_init(&screens->up_next, up_next)};
+    screens->player = context.player;
+    screens->settings_in_use = &context.settings->settings;
     message_screen_init(&screens->no_library, no_library);
     now_playing_screen_init(&screens->now_playing, now_playing);
     build_music(screens, context);
@@ -240,6 +266,14 @@ static int music_path(AppScreens *screens, int entry, Screen **path)
     if (!browse->store->available) {
         return 0;
     }
+#if defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)
+    if (single_menu(screens->settings_in_use)) {
+        list_view_select(&screens->home.list, entry + (player_has_track(screens->player) ? 1 : 0),
+                         0);
+        path[0] = browse_screen_for(browse);
+        return path[0] != NULL ? 1 : 0;
+    }
+#endif
     list_view_select(&screens->music.list, entry, 0);
     path[0] = &screens->music.screen;
     path[1] = browse_screen_for(browse);
