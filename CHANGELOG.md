@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add **Settings → Display & Controls → Back**: go back with a double click (default) or a long press. The other gesture takes over what a long press does.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

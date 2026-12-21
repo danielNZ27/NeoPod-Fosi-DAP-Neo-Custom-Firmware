@@ -311,6 +311,50 @@ static void hybrid_taps_skip_and_holds_change_volume_without_a_release_skip(void
     CHECK_EQUAL(volume, app_player_status().volume);
 }
 
+static void start_with(Settings settings)
+{
+    setup();
+    SettingsStore store = {.settings = settings};
+    CHECK(settings_store_save(&store));
+    app_start();
+}
+
+static void hold_ok(void)
+{
+    fake_hal_queue_transition(KEY_PLAY, true, now);
+    advance(700);
+    fake_hal_queue_transition(KEY_PLAY, false, now);
+    advance(40);
+}
+
+static void click_ok(void)
+{
+    tap(KEY_PLAY);
+    advance(350);
+}
+
+static bool title_is(const char *title)
+{
+    return strcmp(title, app_screen_title()) == 0;
+}
+
+static void a_long_press_can_go_back_and_a_double_click_then_holds(void)
+{
+    Settings settings = settings_defaults();
+    settings.back_gesture = BACK_LONG_PRESS;
+    start_with(settings);
+    click_ok();
+    CHECK(title_is("Now Playing"));
+    tap(KEY_PLAY);
+    tap(KEY_PLAY);
+    advance(350);
+    CHECK(title_is("Now Playing"));
+    hold_ok();
+    CHECK(title_is("Now Playing"));
+    hold_ok();
+    CHECK(!title_is("Now Playing"));
+}
+
 static void render_lock(const char *path, int steps)
 {
     WheelLock lock;
@@ -356,6 +400,7 @@ int main(int argc, char **argv)
         TEST_CASE(side_button_preference_controls_tracks_in_light_and_dark_but_not_on_lock),
         TEST_CASE(default_side_buttons_still_adjust_volume),
         TEST_CASE(now_playing_is_first_and_the_root_has_no_diagnostics),
+        TEST_CASE(a_long_press_can_go_back_and_a_double_click_then_holds),
         TEST_CASE(restart_restores_the_saved_button_colour),
         TEST_CASE(wake_requires_forty_wheel_steps_and_blocks_other_controls),
         TEST_CASE(inactivity_resets_visible_progress_and_requires_a_new_full_turn),

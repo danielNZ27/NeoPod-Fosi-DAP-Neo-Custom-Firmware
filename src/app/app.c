@@ -385,6 +385,20 @@ static void dispatch_event(KeyEvent event, uint32_t now_ms)
     }
 }
 
+#if defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)
+static bool long_press_goes_back(void)
+{
+    return app.settings.settings.back_gesture == BACK_LONG_PRESS;
+}
+
+static void dispatch_double_click(uint32_t now_ms)
+{
+    KeyEvent event = long_press_goes_back() ? (KeyEvent){KEY_PLAY, KEY_GESTURE_LONG_PRESS}
+                                            : (KeyEvent){KEY_BACK, KEY_GESTURE_PRESS};
+    dispatch_event(event, now_ms);
+}
+#endif
+
 static void dispatch_key_events(uint32_t now_ms)
 {
     KeyEvent event;
@@ -403,7 +417,7 @@ static void dispatch_key_events(uint32_t now_ms)
             if (ok_pending) {
                 ok_pending = false;
                 if (app.display_on) {
-                    dispatch_event((KeyEvent){KEY_BACK, KEY_GESTURE_PRESS}, now_ms);
+                    dispatch_double_click(now_ms);
                 } else {
                     player_skip(&app.player, 1);
                 }
@@ -416,6 +430,10 @@ static void dispatch_key_events(uint32_t now_ms)
         if (ok_pending) {
             ok_pending = false;
             dispatch_event((KeyEvent){KEY_PLAY, KEY_GESTURE_PRESS}, now_ms);
+        }
+        if (app.display_on && long_press_goes_back() && event.key == KEY_PLAY &&
+            event.gesture == KEY_GESTURE_LONG_PRESS) {
+            event = (KeyEvent){KEY_BACK, KEY_GESTURE_PRESS};
         }
 #endif
         dispatch_event(event, now_ms);

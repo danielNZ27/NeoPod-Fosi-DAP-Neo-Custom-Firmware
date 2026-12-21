@@ -243,6 +243,26 @@ static void side_button_mode_is_saved_validated_and_defaults_for_legacy_files(vo
     CHECK_EQUAL(SIDE_BUTTONS_VOLUME, restored.side_buttons);
 }
 
+static void back_gesture_is_saved_and_validated(void)
+{
+    Settings settings = custom_settings();
+    CHECK_EQUAL(BACK_DOUBLE_CLICK, settings_defaults().back_gesture);
+    settings.back_gesture = BACK_LONG_PRESS;
+    uint8_t bytes[SETTINGS_FILE_SIZE];
+    settings_encode(&settings, bytes);
+    Settings restored;
+    CHECK(settings_decode(bytes, sizeof bytes, &restored));
+    CHECK_EQUAL(BACK_LONG_PRESS, restored.back_gesture);
+    bytes[224] = 0;
+    rewrite_checksum(bytes);
+    CHECK(settings_decode(bytes, sizeof bytes, &restored));
+    CHECK_EQUAL(BACK_DOUBLE_CLICK, restored.back_gesture);
+    CHECK_EQUAL(settings.volume, restored.volume);
+    bytes[224] = BACK_GESTURE_COUNT;
+    rewrite_checksum(bytes);
+    CHECK(!settings_decode(bytes, sizeof bytes, &restored));
+}
+
 static void theme_is_saved_validated_and_defaults_for_older_settings(void)
 {
     Settings settings = custom_settings();
@@ -267,6 +287,7 @@ int main(void)
 {
     static const TestCase cases[] = {
         TEST_CASE(theme_is_saved_validated_and_defaults_for_older_settings),
+        TEST_CASE(back_gesture_is_saved_and_validated),
         TEST_CASE(side_button_mode_is_saved_validated_and_defaults_for_legacy_files),
         TEST_CASE(button_colour_round_trips_and_legacy_files_keep_blue),
         TEST_CASE(defaults_are_comfortable),

@@ -39,6 +39,11 @@ typedef enum SideButtons {
     SIDE_BUTTONS_HYBRID
 } SideButtons;
 
+typedef enum BackGesture {
+    BACK_DOUBLE_CLICK,
+    BACK_LONG_PRESS
+} BackGesture;
+
 enum {
     GAIN_LEVEL_COUNT = GAIN_HIGH + 1,
     OUTPUT_JACK_COUNT = OUTPUT_BALANCED + 1,
@@ -56,6 +61,7 @@ enum {
     BUTTON_COLOR_COUNT = 9,
     THEME_COUNT = 2,
     SIDE_BUTTONS_COUNT = SIDE_BUTTONS_HYBRID + 1,
+    BACK_GESTURE_COUNT = BACK_LONG_PRESS + 1,
     SETTINGS_FILE_SIZE = 256,
     SETTINGS_LEGACY_FILE_SIZE = 24
 };
@@ -87,6 +93,7 @@ typedef struct Settings {
     uint8_t button_color;
     SideButtons side_buttons;
     uint8_t theme;
+    BackGesture back_gesture;
 } Settings;
 
 Settings settings_defaults(void);
