@@ -30,6 +30,7 @@ add_library(echo_app STATIC
     screens/save_preset_screen.c
     screens/font_sample_screen.c
     screens/now_playing_screen.c
+    screens/song_list.c
     screens/up_next_screen.c
     screens/stopwatch_screen.c
     screens/test_pattern_screen.c

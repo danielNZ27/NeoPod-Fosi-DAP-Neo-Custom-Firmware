@@ -243,6 +243,26 @@ static void side_button_mode_is_saved_validated_and_defaults_for_legacy_files(vo
     CHECK_EQUAL(SIDE_BUTTONS_VOLUME, restored.side_buttons);
 }
 
+static void now_playing_wheel_is_saved_and_validated(void)
+{
+    Settings settings = custom_settings();
+    CHECK_EQUAL(NOW_PLAYING_WHEEL_CONTROLS, settings_defaults().now_playing_wheel);
+    settings.now_playing_wheel = NOW_PLAYING_WHEEL_SONGS;
+    uint8_t bytes[SETTINGS_FILE_SIZE];
+    settings_encode(&settings, bytes);
+    Settings restored;
+    CHECK(settings_decode(bytes, sizeof bytes, &restored));
+    CHECK_EQUAL(NOW_PLAYING_WHEEL_SONGS, restored.now_playing_wheel);
+    bytes[225] = 0;
+    rewrite_checksum(bytes);
+    CHECK(settings_decode(bytes, sizeof bytes, &restored));
+    CHECK_EQUAL(NOW_PLAYING_WHEEL_CONTROLS, restored.now_playing_wheel);
+    CHECK_EQUAL(settings.volume, restored.volume);
+    bytes[225] = NOW_PLAYING_WHEEL_COUNT;
+    rewrite_checksum(bytes);
+    CHECK(!settings_decode(bytes, sizeof bytes, &restored));
+}
+
 static void theme_is_saved_validated_and_defaults_for_older_settings(void)
 {
     Settings settings = custom_settings();
@@ -267,6 +287,7 @@ int main(void)
 {
     static const TestCase cases[] = {
         TEST_CASE(theme_is_saved_validated_and_defaults_for_older_settings),
+        TEST_CASE(now_playing_wheel_is_saved_and_validated),
         TEST_CASE(side_button_mode_is_saved_validated_and_defaults_for_legacy_files),
         TEST_CASE(button_colour_round_trips_and_legacy_files_keep_blue),
         TEST_CASE(defaults_are_comfortable),

@@ -20,7 +20,8 @@ enum {
     CHOICE_USB_MODE = 10,
     CHOICE_COLOR = 11,
     CHOICE_SIDE_BUTTONS = 12,
-    CHOICE_THEME = 13
+    CHOICE_THEME = 13,
+    CHOICE_WHEEL = 14
 };
 
 static const char *const SHUFFLE_OPTIONS[SHUFFLE_MODE_COUNT] = {"Off", "Songs", "Albums"};
@@ -32,6 +33,7 @@ static const char *const COLOR_OPTIONS[BUTTON_COLOR_COUNT] = {
 static const char *const SIDE_BUTTON_OPTIONS[SIDE_BUTTONS_COUNT] = {
     "Volume up/down", "Previous/next track", "Hybrid"
 };
+static const char *const WHEEL_OPTIONS[NOW_PLAYING_WHEEL_COUNT] = {"Controls", "Songs"};
 static const char *const SLEEP_OPTIONS[SLEEP_TIMER_OPTION_COUNT] = {
     "Off", "15 min", "30 min", "45 min", "60 min", "90 min", "120 min"};
 static const char *const SLEEP_MESSAGES[SLEEP_TIMER_OPTION_COUNT] = {
@@ -295,6 +297,17 @@ static void choose_side_buttons(void *context, int index)
     save(context);
 }
 
+static int current_wheel(const void *context)
+{
+    return (int)settings_of(context)->now_playing_wheel;
+}
+
+static void choose_wheel(void *context, int index)
+{
+    editable_settings(context)->now_playing_wheel = (NowPlayingWheel)index;
+    save(context);
+}
+
 static const SettingChoice CHOICES[SETTINGS_CHOICE_COUNT] = {
     [CHOICE_THEME] = {"Theme", THEME_OPTIONS, THEME_COUNT, current_theme, choose_theme, NULL},
     [CHOICE_SHUFFLE] = {"Shuffle", SHUFFLE_OPTIONS, SHUFFLE_MODE_COUNT, current_shuffle, choose_shuffle, NULL},
@@ -314,6 +327,8 @@ static const SettingChoice CHOICES[SETTINGS_CHOICE_COUNT] = {
     [CHOICE_COLOR] = {"Button colour", COLOR_OPTIONS, BUTTON_COLOR_COUNT, current_color, choose_color, NULL},
     [CHOICE_SIDE_BUTTONS] = {"Side buttons", SIDE_BUTTON_OPTIONS, SIDE_BUTTONS_COUNT, current_side_buttons,
                              choose_side_buttons, NULL},
+    [CHOICE_WHEEL] = {"Playing wheel", WHEEL_OPTIONS, NOW_PLAYING_WHEEL_COUNT, current_wheel,
+                     choose_wheel, NULL},
 };
 
 static ScreenAction open_choice(void *context)
@@ -413,6 +428,7 @@ Screen *settings_screens_init(SettingsScreens *screens, SettingsContext context,
     screens->display_items[3] = make_choice_item(screens, CHOICE_SIDE_BUTTONS);
     screens->display_items[4] = make_choice_item(screens, CHOICE_START);
     screens->display_items[5] = make_choice_item(screens, CHOICE_THEME);
+    screens->display_items[6] = make_choice_item(screens, CHOICE_WHEEL);
     menu_screen_init(&screens->display_menu, (MenuConfig){
         .title = "Display & Controls",
         .items = screens->display_items,

@@ -222,7 +222,8 @@ Screen *app_screens_init(AppScreens *screens, AppScreensContext context)
                                     .library = &context.store->library,
                                     .theme = theme,
                                     .covers = context.covers,
-                                    .up_next = up_next_screen_init(&screens->up_next, up_next)};
+                                    .up_next = up_next_screen_init(&screens->up_next, up_next),
+                                    .settings = &context.settings->settings};
     message_screen_init(&screens->no_library, no_library);
     now_playing_screen_init(&screens->now_playing, now_playing);
     build_music(screens, context);

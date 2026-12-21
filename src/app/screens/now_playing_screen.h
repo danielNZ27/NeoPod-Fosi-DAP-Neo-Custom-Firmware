@@ -8,6 +8,8 @@
 #include "cover_cache.h"
 #include "library/library.h"
 #include "player.h"
+#include "settings/settings.h"
+#include "song_list.h"
 #include "ui/screen.h"
 #include "ui/theme.h"
 
@@ -57,6 +59,7 @@ typedef struct NowPlayingConfig {
     const Theme *theme;
     CoverCache *covers;
     Screen *up_next;
+    const Settings *settings;
 } NowPlayingConfig;
 
 typedef struct NowPlayingScreen {
@@ -76,6 +79,7 @@ typedef struct NowPlayingScreen {
     bool controls_active;
     bool volume_mode;
     uint32_t controls_active_until_ms;
+    SongList songs;
     char title[NOW_PLAYING_TEXT_CAPACITY];
     char artist[NOW_PLAYING_TEXT_CAPACITY];
     char album[NOW_PLAYING_TEXT_CAPACITY];

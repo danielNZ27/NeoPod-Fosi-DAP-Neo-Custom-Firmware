@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add **Settings → Display & Controls → Playing wheel**: "Songs" makes the wheel scroll through the songs of the playing album or playlist in Now Playing; a click starts the selected one. "Controls" (default) keeps the on-screen buttons.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

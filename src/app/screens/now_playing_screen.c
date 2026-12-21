@@ -44,6 +44,7 @@ enum {
     PORTRAIT_MODES_TOP = 258,
     PORTRAIT_PROGRESS_TOP = 288,
     PORTRAIT_TIMES_TOP = 296,
+    PORTRAIT_SONGS_TOP = 152,
     MODE_CONTROL = 4,
     SEEK_CONTROL = 5,
     CONTROL_COUNT = 6
@@ -362,6 +363,13 @@ static void refresh(NowPlayingScreen *now_playing, uint32_t now_ms)
     }
 }
 
+static bool wheel_shows_songs(const NowPlayingScreen *now_playing)
+{
+    const Settings *settings = now_playing->config.settings;
+    return settings != NULL && settings->now_playing_wheel == NOW_PLAYING_WHEEL_SONGS &&
+           !now_playing->status.spoken;
+}
+
 static ScreenAction handle_key(void *context, KeyEvent event, uint32_t now_ms)
 {
     NowPlayingScreen *now_playing = context;
@@ -369,7 +377,13 @@ static ScreenAction handle_key(void *context, KeyEvent event, uint32_t now_ms)
     const Theme *theme = now_playing->config.theme;
     bool is_portrait = theme_is_portrait(theme);
 
-    if (is_portrait && !now_playing->scrubbing) {
+    if (is_portrait && !now_playing->scrubbing && wheel_shows_songs(now_playing)) {
+        bool handled = song_list_handle_key(&now_playing->songs, event, now_ms);
+        if (handled) {
+            refresh(now_playing, now_ms);
+            return screen_action_none();
+        }
+    } else if (is_portrait && !now_playing->scrubbing) {
         bool controls_visible = now_playing->controls_active && (now_ms < now_playing->controls_active_until_ms);
 
         if (now_playing->volume_mode) {
@@ -501,6 +515,7 @@ static void enter(void *context, uint32_t now_ms)
     now_playing->controls_active = false;
     now_playing->volume_mode = false;
     now_playing->controls_active_until_ms = 0;
+    song_list_close(&now_playing->songs);
     now_playing->feedback = NOW_PLAYING_FEEDBACK_NONE;
     refresh(now_playing, now_ms);
 }
@@ -516,6 +531,7 @@ static void update(void *context, uint32_t now_ms)
 {
     NowPlayingScreen *now_playing = context;
     refresh(now_playing, now_ms);
+    song_list_update(&now_playing->songs, now_ms);
     if ((now_playing->controls_active || now_playing->volume_mode) &&
         now_ms >= now_playing->controls_active_until_ms) {
         now_playing->controls_active = false;
@@ -1010,6 +1026,17 @@ static void draw(void *context, Canvas *canvas)
     }
     draw_cover(now_playing, canvas);
     draw_badge(now_playing, canvas);
+    if (now_playing->songs.open) {
+        int width = theme->metrics.screen_width;
+        canvas_fill_rect(canvas, (Rect){0, PORTRAIT_COVER_TOP + PORTRAIT_COVER_SIZE, width,
+                                        PORTRAIT_SONGS_TOP - PORTRAIT_COVER_TOP - PORTRAIT_COVER_SIZE},
+                         theme->colors.background);
+        song_list_draw(&now_playing->songs, canvas,
+                       (Rect){0, PORTRAIT_SONGS_TOP, width,
+                              theme->metrics.screen_height - PORTRAIT_SONGS_TOP},
+                       now_playing->now_ms);
+        return;
+    }
     draw_track_text(now_playing, canvas);
     draw_progress(now_playing, canvas);
     draw_format(now_playing, canvas);
@@ -1031,6 +1058,7 @@ Screen *now_playing_screen_init(NowPlayingScreen *now_playing, NowPlayingConfig 
     now_playing->volume_mode = false;
     now_playing->controls_active_until_ms = 0;
     now_playing->status = (PlayerStatus){.state = PLAYER_IDLE};
+    song_list_init(&now_playing->songs, config.library, config.player, config.theme);
     now_playing->screen = (Screen){
         .title = "Now Playing",
         .context = now_playing,

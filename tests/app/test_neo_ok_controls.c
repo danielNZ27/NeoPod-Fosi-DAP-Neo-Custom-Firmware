@@ -311,6 +311,54 @@ static void hybrid_taps_skip_and_holds_change_volume_without_a_release_skip(void
     CHECK_EQUAL(volume, app_player_status().volume);
 }
 
+static void start_with(Settings settings)
+{
+    setup();
+    SettingsStore store = {.settings = settings};
+    CHECK(settings_store_save(&store));
+    app_start();
+}
+
+static void click_ok(void)
+{
+    tap(KEY_PLAY);
+    advance(350);
+}
+
+static bool title_is(const char *title)
+{
+    return strcmp(title, app_screen_title()) == 0;
+}
+
+static void the_wheel_can_pick_another_song_of_the_album(void)
+{
+    Settings settings = settings_defaults();
+    settings.now_playing_wheel = NOW_PLAYING_WHEEL_SONGS;
+    start_with(settings);
+    click_ok();
+    CHECK(title_is("Now Playing"));
+    uint16_t first = app_player_status().track;
+    wheel_steps(1);
+    CHECK_EQUAL(first, app_player_status().track);
+    click_ok();
+    CHECK_EQUAL(first + 1, app_player_status().track);
+    CHECK_EQUAL(PLAYER_PLAYING, app_player_status().state);
+    CHECK(title_is("Now Playing"));
+    click_ok();
+    CHECK_EQUAL(PLAYER_PAUSED, app_player_status().state);
+    tap(KEY_WHEEL_UP);
+    tap(KEY_PLAY);
+    tap(KEY_PLAY);
+    advance(350);
+    CHECK(title_is("Now Playing"));
+    CHECK_EQUAL(first + 1, app_player_status().track);
+    tap(KEY_WHEEL_UP);
+    advance(5100);
+    click_ok();
+    CHECK_EQUAL(first + 1, app_player_status().track);
+    CHECK_EQUAL(PLAYER_PLAYING, app_player_status().state);
+}
+
 static void render_lock(const char *path, int steps)
 {
     WheelLock lock;
@@ -356,6 +404,7 @@ int main(int argc, char **argv)
         TEST_CASE(side_button_preference_controls_tracks_in_light_and_dark_but_not_on_lock),
         TEST_CASE(default_side_buttons_still_adjust_volume),
         TEST_CASE(now_playing_is_first_and_the_root_has_no_diagnostics),
+        TEST_CASE(the_wheel_can_pick_another_song_of_the_album),
         TEST_CASE(restart_restores_the_saved_button_colour),
         TEST_CASE(wake_requires_forty_wheel_steps_and_blocks_other_controls),
         TEST_CASE(inactivity_resets_visible_progress_and_requires_a_new_full_turn),
