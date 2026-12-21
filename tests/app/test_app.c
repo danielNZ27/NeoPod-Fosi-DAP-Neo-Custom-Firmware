@@ -1319,6 +1319,63 @@ static void holding_play_in_cover_flow_toggles_a_favorite(void)
     CHECK(title_is("Cover Flow"));
 }
 
+static void start_cover_flow_that_plays_albums(void)
+{
+    start_app_with_library();
+    SettingsStore store = {.settings = settings_defaults()};
+    store.settings.cover_click = COVER_CLICK_PLAY;
+    CHECK(settings_store_save(&store));
+    restart_app();
+    open_music_entry(MUSIC_COVER_FLOW_INDEX);
+    move_down(1);
+}
+
+static void a_cover_click_can_play_the_album_and_back_returns_to_cover_flow(void)
+{
+    start_cover_flow_that_plays_albums();
+    tap(KEY_PLAY);
+    CHECK(title_is("Now Playing"));
+    CHECK_EQUAL(PLAYER_PLAYING, app_player_status().state);
+    CHECK(playing_path_is(HELLS_BELLS_PATH));
+    CHECK_EQUAL(1, app_player_status().place.number);
+    tap(KEY_BACK);
+    CHECK(title_is("Cover Flow"));
+}
+
+static void a_cover_click_on_the_playing_album_keeps_its_place_and_resumes(void)
+{
+    start_cover_flow_that_plays_albums();
+    tap(KEY_PLAY);
+    uint16_t first = app_player_status().track;
+    hold(KEY_VOLUME_UP);
+    uint16_t track = app_player_status().track;
+    CHECK(track != first);
+    tap(KEY_BACK);
+    CHECK(title_is("Cover Flow"));
+    tap(KEY_PLAY);
+    CHECK(title_is("Now Playing"));
+    CHECK_EQUAL(track, app_player_status().track);
+    tap(KEY_PLAY);
+    CHECK_EQUAL(PLAYER_PAUSED, app_player_status().state);
+    tap(KEY_BACK);
+    tap(KEY_PLAY);
+    CHECK(title_is("Now Playing"));
+    CHECK_EQUAL(PLAYER_PLAYING, app_player_status().state);
+    CHECK_EQUAL(track, app_player_status().track);
+}
+
+static void a_cover_click_on_another_album_replaces_the_playing_one(void)
+{
+    start_cover_flow_that_plays_albums();
+    tap(KEY_PLAY);
+    tap(KEY_BACK);
+    tap(KEY_VOLUME_DOWN);
+    tap(KEY_PLAY);
+    CHECK(title_is("Now Playing"));
+    CHECK(!playing_path_is(HELLS_BELLS_PATH));
+    CHECK_EQUAL(PLAYER_PLAYING, app_player_status().state);
+}
+
 static bool area_has_color(Rect area, Color color)
 {
     for (int y = area.y; y < area.y + area.height; y++) {
@@ -1853,6 +1910,9 @@ int main(void)
         TEST_CASE(cover_flow_shows_the_centre_cover),
         TEST_CASE(cover_flow_starts_at_the_playing_album),
         TEST_CASE(holding_play_in_cover_flow_toggles_a_favorite),
+        TEST_CASE(a_cover_click_can_play_the_album_and_back_returns_to_cover_flow),
+        TEST_CASE(a_cover_click_on_the_playing_album_keeps_its_place_and_resumes),
+        TEST_CASE(a_cover_click_on_another_album_replaces_the_playing_one),
         TEST_CASE(stopping_the_app_saves_the_session),
         TEST_CASE(each_step_records_its_duration),
     };

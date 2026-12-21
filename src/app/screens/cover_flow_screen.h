@@ -8,6 +8,7 @@
 #include "favorites_store.h"
 #include "library/library.h"
 #include "player.h"
+#include "settings/settings.h"
 #include "ui/screen.h"
 #include "ui/theme.h"
 #include "ui/toast.h"
@@ -30,6 +31,8 @@ typedef struct CoverFlowConfig {
     Toast *toast;
     BrowsePool *browse;
     Player *player;
+    const Settings *settings;
+    Screen *now_playing;
 } CoverFlowConfig;
 
 typedef struct CoverFlowScreen {

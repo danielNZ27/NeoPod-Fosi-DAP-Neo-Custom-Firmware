@@ -224,13 +224,42 @@ static void move_target(CoverFlowScreen *flow, int delta)
     flow->target = max_of(0, min_of(flow->count - 1, flow->target + delta));
 }
 
-static ScreenAction open_album(CoverFlowScreen *flow)
+static bool is_playing_album(const CoverFlowScreen *flow, BrowseQuery album)
+{
+    PlayerStatus status = player_status(flow->config.player);
+    BrowseQuery source = flow->config.player->queue.plan.source;
+    LibraryTrack track;
+    return status.has_track && status.state != PLAYER_IDLE && source.kind == album.kind &&
+           source.subject == album.subject &&
+           library_read_track(flow->config.library, status.track, &track) &&
+           track.album == album.subject;
+}
+
+static ScreenAction play_album(CoverFlowScreen *flow, BrowseQuery album)
+{
+    Player *player = flow->config.player;
+    if (is_playing_album(flow, album)) {
+        if (player_status(player).state == PLAYER_PAUSED) {
+            player_toggle_pause(player);
+        }
+        return screen_action_push(flow->config.now_playing);
+    }
+    if (!player_play_list(player, album, 0, hal_clock_microseconds())) {
+        return screen_action_none();
+    }
+    return screen_action_push(flow->config.now_playing);
+}
+
+static ScreenAction select_album(CoverFlowScreen *flow)
 {
     BrowseQuery child;
     BrowseItem item = {
         .kind = BROWSE_ITEM_ALBUM, .group = LIBRARY_ALBUMS, .index = album_of(flow, flow->target)};
     if (flow->count == 0 || !browse_child(browse_root_query(BROWSE_ALBUMS), item, &child)) {
         return screen_action_none();
+    }
+    if (flow->config.settings->cover_click == COVER_CLICK_PLAY) {
+        return play_album(flow, child);
     }
     Screen *album = browse_pool_open(flow->config.browse, 0, child);
     return album != NULL ? screen_action_push(album) : screen_action_none();
@@ -260,7 +289,7 @@ static ScreenAction handle_key(void *context, KeyEvent event, uint32_t now_ms)
         move_target(flow, 1);
         return screen_action_none();
     case NAVIGATION_SELECT:
-        return open_album(flow);
+        return select_album(flow);
     case NAVIGATION_OPTIONS:
         return toggle_favorite(flow);
     case NAVIGATION_BACK:

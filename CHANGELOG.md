@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add **Settings → Display & Controls → Cover click**. "Open album" (default) keeps the current behaviour; "Play album" starts the selected Cover Flow album at once and opens Now Playing. Back returns to Cover Flow. Selecting the album that is already playing opens Now Playing without restarting it, and resumes it when paused.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

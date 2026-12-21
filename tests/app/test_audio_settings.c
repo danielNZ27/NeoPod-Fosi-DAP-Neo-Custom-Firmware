@@ -184,6 +184,31 @@ static void side_buttons_setting_offers_three_modes_and_saves_hybrid(void)
     CHECK_EQUAL(SIDE_BUTTONS_HYBRID, restored.settings.side_buttons);
 }
 
+static void cover_click_setting_is_reachable_and_saves_play(void)
+{
+    fake_hal_reset();
+    SettingsStore store = {.settings = settings_defaults()};
+    static FixtureLibrary fixture;
+    Player player;
+    player_init(&player, fixture_library_open(&fixture));
+    SettingsScreens screens;
+    settings_screens_init(&screens, (SettingsContext){.store = &store, .player = &player}, &DEFAULT_THEME);
+    const MenuItem *item = find_item(&screens, "Cover click");
+    CHECK(item != NULL);
+    if (!item) return;
+    Screen *choice = item->select(item->context).target;
+    CHECK(choice != NULL);
+    if (!choice) return;
+    CHECK(strcmp("Open album", item->value(item->context)) == 0);
+    choice->enter(choice->context, 0);
+    choice->handle_key(choice->context, (KeyEvent){KEY_WHEEL_DOWN, KEY_GESTURE_PRESS}, 10);
+    choice->handle_key(choice->context, (KeyEvent){KEY_PLAY, KEY_GESTURE_PRESS}, 20);
+    CHECK(strcmp("Play album", item->value(item->context)) == 0);
+    SettingsStore restored;
+    settings_store_load(&restored);
+    CHECK_EQUAL(COVER_CLICK_PLAY, restored.settings.cover_click);
+}
+
 static void render_settings_choice(const char *path, const char *label)
 {
     fake_hal_reset();
@@ -339,6 +364,7 @@ int main(int argc, char **argv)
         TEST_CASE(neo_only_offers_35mm_and_migrates_old_balanced_settings),
         TEST_CASE(ipod_theme_is_selectable_and_keeps_the_neopod_accent),
         TEST_CASE(side_buttons_setting_offers_three_modes_and_saves_hybrid),
+        TEST_CASE(cover_click_setting_is_reachable_and_saves_play),
         TEST_CASE(button_colour_picker_applies_immediately_and_saves),
         TEST_CASE(presets_and_replay_gain_survive_reload),
         TEST_CASE(legacy_settings_are_migrated),

@@ -243,6 +243,26 @@ static void side_button_mode_is_saved_validated_and_defaults_for_legacy_files(vo
     CHECK_EQUAL(SIDE_BUTTONS_VOLUME, restored.side_buttons);
 }
 
+static void cover_click_is_saved_and_validated(void)
+{
+    Settings settings = custom_settings();
+    CHECK_EQUAL(COVER_CLICK_OPEN, settings_defaults().cover_click);
+    settings.cover_click = COVER_CLICK_PLAY;
+    uint8_t bytes[SETTINGS_FILE_SIZE];
+    settings_encode(&settings, bytes);
+    Settings restored;
+    CHECK(settings_decode(bytes, sizeof bytes, &restored));
+    CHECK_EQUAL(COVER_CLICK_PLAY, restored.cover_click);
+    bytes[221] = 0;
+    rewrite_checksum(bytes);
+    CHECK(settings_decode(bytes, sizeof bytes, &restored));
+    CHECK_EQUAL(COVER_CLICK_OPEN, restored.cover_click);
+    CHECK_EQUAL(settings.volume, restored.volume);
+    bytes[221] = COVER_CLICK_COUNT;
+    rewrite_checksum(bytes);
+    CHECK(!settings_decode(bytes, sizeof bytes, &restored));
+}
+
 static void theme_is_saved_validated_and_defaults_for_older_settings(void)
 {
     Settings settings = custom_settings();
@@ -267,6 +287,7 @@ int main(void)
 {
     static const TestCase cases[] = {
         TEST_CASE(theme_is_saved_validated_and_defaults_for_older_settings),
+        TEST_CASE(cover_click_is_saved_and_validated),
         TEST_CASE(side_button_mode_is_saved_validated_and_defaults_for_legacy_files),
         TEST_CASE(button_colour_round_trips_and_legacy_files_keep_blue),
         TEST_CASE(defaults_are_comfortable),

@@ -122,6 +122,8 @@ static void build_music(AppScreens *screens, AppScreensContext context)
         .toast = context.toast,
         .browse = &screens->browse,
         .player = context.player,
+        .settings = &context.settings->settings,
+        .now_playing = &screens->now_playing.screen,
     };
     cover_flow_screen_init(&screens->cover_flow, cover_flow);
     for (int index = 0; index < MUSIC_ITEM_COUNT; index++) {
