@@ -239,7 +239,8 @@ static void use_screen_key_behaviors(void)
     bool hold = !app.display_on || top_screen()->hold_volume_keys;
     KeyBehavior volume = hold ? KEY_BEHAVIOR_TAP_HOLD_REPEAT : KEY_BEHAVIOR_REPEAT;
 #if defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)
-    if (app.settings.settings.side_buttons == SIDE_BUTTONS_TRACKS)
+    if (app.settings.settings.side_buttons == SIDE_BUTTONS_TRACKS ||
+        app.settings.settings.side_buttons == SIDE_BUTTONS_HYBRID_HOLD)
         volume = KEY_BEHAVIOR_TAP_OR_HOLD;
     if (app.settings.settings.side_buttons == SIDE_BUTTONS_HYBRID)
         volume = KEY_BEHAVIOR_TAP_HOLD_REPEAT;
@@ -339,7 +340,8 @@ static void dispatch_event(KeyEvent event, uint32_t now_ms)
 {
 #if defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)
     if ((event.key == KEY_VOLUME_UP || event.key == KEY_VOLUME_DOWN) &&
-        app.settings.settings.side_buttons != SIDE_BUTTONS_HYBRID) {
+        app.settings.settings.side_buttons != SIDE_BUTTONS_HYBRID &&
+        app.settings.settings.side_buttons != SIDE_BUTTONS_HYBRID_HOLD) {
         event.gesture = KEY_GESTURE_PRESS;
     }
 #endif
@@ -368,7 +370,8 @@ static void dispatch_event(KeyEvent event, uint32_t now_ms)
         int direction = event.key == KEY_VOLUME_UP ? 1 : -1;
         SideButtons mode = app.settings.settings.side_buttons;
         if (mode == SIDE_BUTTONS_TRACKS ||
-            (mode == SIDE_BUTTONS_HYBRID && event.gesture == KEY_GESTURE_PRESS)) {
+            (mode == SIDE_BUTTONS_HYBRID && event.gesture == KEY_GESTURE_PRESS) ||
+            (mode == SIDE_BUTTONS_HYBRID_HOLD && event.gesture == KEY_GESTURE_LONG_PRESS)) {
             player_skip(&app.player, direction);
         } else {
             player_change_volume(&app.player, direction);

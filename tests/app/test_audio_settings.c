@@ -155,7 +155,7 @@ static void button_colour_picker_applies_immediately_and_saves(void)
     CHECK_EQUAL(blue, APP_THEME.colors.selection_background);
 }
 
-static void side_buttons_setting_offers_three_modes_and_saves_hybrid(void)
+static void side_buttons_setting_offers_four_modes_and_saves_hybrid(void)
 {
     fake_hal_reset();
     SettingsStore store = {.settings = settings_defaults()};
@@ -170,10 +170,11 @@ static void side_buttons_setting_offers_three_modes_and_saves_hybrid(void)
     Screen *choice = item->select(item->context).target;
     CHECK(choice != NULL);
     if (!choice) return;
-    CHECK_EQUAL(3, screens.choice.config.option_count);
+    CHECK_EQUAL(4, screens.choice.config.option_count);
     CHECK(strcmp("Volume up/down", screens.choice.config.options[0]) == 0);
     CHECK(strcmp("Previous/next track", screens.choice.config.options[1]) == 0);
     CHECK(strcmp("Hybrid", screens.choice.config.options[2]) == 0);
+    CHECK(strcmp("Hybrid, hold to skip", screens.choice.config.options[3]) == 0);
     choice->enter(choice->context, 0);
     choice->handle_key(choice->context, (KeyEvent){KEY_WHEEL_DOWN, KEY_GESTURE_PRESS}, 10);
     choice->handle_key(choice->context, (KeyEvent){KEY_WHEEL_DOWN, KEY_GESTURE_PRESS}, 15);
@@ -338,7 +339,7 @@ int main(int argc, char **argv)
     const TestCase cases[] = {
         TEST_CASE(neo_only_offers_35mm_and_migrates_old_balanced_settings),
         TEST_CASE(ipod_theme_is_selectable_and_keeps_the_neopod_accent),
-        TEST_CASE(side_buttons_setting_offers_three_modes_and_saves_hybrid),
+        TEST_CASE(side_buttons_setting_offers_four_modes_and_saves_hybrid),
         TEST_CASE(button_colour_picker_applies_immediately_and_saves),
         TEST_CASE(presets_and_replay_gain_survive_reload),
         TEST_CASE(legacy_settings_are_migrated),

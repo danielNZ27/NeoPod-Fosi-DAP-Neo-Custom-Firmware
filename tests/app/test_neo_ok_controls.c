@@ -311,6 +311,45 @@ static void hybrid_taps_skip_and_holds_change_volume_without_a_release_skip(void
     CHECK_EQUAL(volume, app_player_status().volume);
 }
 
+static void hold_skip_hybrid_taps_change_volume_and_holds_skip_once(void)
+{
+    setup();
+    SettingsStore store = {.settings = settings_defaults()};
+    store.settings.side_buttons = SIDE_BUTTONS_HYBRID_HOLD;
+    CHECK(settings_store_save(&store));
+    app_start();
+    uint8_t volume = app_player_status().volume;
+    tap(KEY_VOLUME_UP);
+    tap(KEY_VOLUME_UP);
+    CHECK_EQUAL(volume + 2, app_player_status().volume);
+    tap(KEY_VOLUME_DOWN);
+    CHECK_EQUAL(volume + 1, app_player_status().volume);
+    CHECK_EQUAL(0, app_player_status().track);
+
+    fake_hal_queue_transition(KEY_VOLUME_UP, true, now);
+    advance(900);
+    CHECK_EQUAL(0, app_player_status().track);
+    advance(200);
+    CHECK_EQUAL(1, app_player_status().track);
+    advance(2000);
+    fake_hal_queue_transition(KEY_VOLUME_UP, false, now);
+    advance(40);
+    CHECK_EQUAL(1, app_player_status().track);
+    CHECK_EQUAL(volume + 1, app_player_status().volume);
+
+    tap(KEY_POWER);
+    tap(KEY_VOLUME_DOWN);
+    CHECK_EQUAL(volume, app_player_status().volume);
+    fake_hal_audio_set_position(0);
+    fake_hal_queue_transition(KEY_VOLUME_DOWN, true, now);
+    advance(1100);
+    fake_hal_queue_transition(KEY_VOLUME_DOWN, false, now);
+    advance(40);
+    CHECK_EQUAL(0, app_player_status().track);
+    CHECK_EQUAL(volume, app_player_status().volume);
+    CHECK(!fake_hal_display_on());
+}
+
 static void render_lock(const char *path, int steps)
 {
     WheelLock lock;
@@ -356,6 +395,7 @@ int main(int argc, char **argv)
         TEST_CASE(side_button_preference_controls_tracks_in_light_and_dark_but_not_on_lock),
         TEST_CASE(default_side_buttons_still_adjust_volume),
         TEST_CASE(now_playing_is_first_and_the_root_has_no_diagnostics),
+        TEST_CASE(hold_skip_hybrid_taps_change_volume_and_holds_skip_once),
         TEST_CASE(restart_restores_the_saved_button_colour),
         TEST_CASE(wake_requires_forty_wheel_steps_and_blocks_other_controls),
         TEST_CASE(inactivity_resets_visible_progress_and_requires_a_new_full_turn),

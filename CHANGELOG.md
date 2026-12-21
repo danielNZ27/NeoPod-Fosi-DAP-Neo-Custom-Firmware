@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add the side-button mode **Hybrid, hold to skip**: a press changes the volume, holding for one second skips one track.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

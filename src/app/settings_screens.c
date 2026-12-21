@@ -30,7 +30,7 @@ static const char *const COLOR_OPTIONS[BUTTON_COLOR_COUNT] = {
     "Blue", "Green", "Teal", "Purple", "Pink", "Red", "Orange", "Gold", "Silver"
 };
 static const char *const SIDE_BUTTON_OPTIONS[SIDE_BUTTONS_COUNT] = {
-    "Volume up/down", "Previous/next track", "Hybrid"
+    "Volume up/down", "Previous/next track", "Hybrid", "Hybrid, hold to skip"
 };
 static const char *const SLEEP_OPTIONS[SLEEP_TIMER_OPTION_COUNT] = {
     "Off", "15 min", "30 min", "45 min", "60 min", "90 min", "120 min"};
