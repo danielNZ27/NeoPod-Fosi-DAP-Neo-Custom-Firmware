@@ -3,9 +3,9 @@
 #include "ui/header.h"
 #include "ui/label.h"
 
-void wheel_lock_begin(WheelLock *lock, uint32_t now_ms)
+void wheel_lock_begin(WheelLock *lock, uint8_t needed, uint32_t now_ms)
 {
-    *lock = (WheelLock){.active = true, .last_scroll_ms = now_ms};
+    *lock = (WheelLock){.active = true, .needed = needed, .last_scroll_ms = now_ms};
 }
 
 void wheel_lock_update(WheelLock *lock, uint32_t now_ms)
@@ -24,7 +24,7 @@ bool wheel_lock_key(WheelLock *lock, KeyEvent event, uint32_t now_ms)
     }
     lock->last_scroll_ms = now_ms;
     lock->steps++;
-    if (lock->steps < WHEEL_UNLOCK_STEPS) return false;
+    if (lock->steps < lock->needed) return false;
     lock->active = false;
     return true;
 }
@@ -55,6 +55,6 @@ void wheel_lock_draw(const WheelLock *lock, Canvas *canvas, const Theme *theme)
     centered(canvas, body, height / 2 + 14, width, "Scroll to unlock");
     Rect bar = {30, height - 80, width - 60, 10};
     canvas_fill_rect(canvas, bar, theme->colors.divider);
-    bar.width = bar.width * lock->steps / WHEEL_UNLOCK_STEPS;
+    bar.width = bar.width * lock->steps / lock->needed;
     canvas_fill_rect(canvas, bar, theme->colors.selection_background);
 }

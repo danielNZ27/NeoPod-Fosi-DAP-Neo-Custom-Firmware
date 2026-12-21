@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Unlocking takes 20 wheel steps by default instead of 40. **Settings → Display & Controls → Unlock clicks** offers 5 to 40.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

@@ -135,8 +135,8 @@ int main(int argc, char **argv)
 
     app_theme_apply(2);
     WheelLock lock;
-    wheel_lock_begin(&lock, 0);
-    for (uint32_t i = 0; i < 25; i++)
+    wheel_lock_begin(&lock, UNLOCK_STEPS_DEFAULT, 0);
+    for (uint32_t i = 0; i < 12; i++)
         wheel_lock_key(&lock, (KeyEvent){KEY_WHEEL_DOWN, KEY_GESTURE_PRESS}, i);
     wheel_lock_draw(&lock, &canvas, &APP_THEME);
     if (!save(argv[1], "lock-teal")) return 1;

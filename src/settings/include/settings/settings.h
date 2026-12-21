@@ -56,6 +56,8 @@ enum {
     BUTTON_COLOR_COUNT = 9,
     THEME_COUNT = 2,
     SIDE_BUTTONS_COUNT = SIDE_BUTTONS_HYBRID + 1,
+    UNLOCK_STEPS_DEFAULT = 20,
+    UNLOCK_STEPS_MAX = 40,
     SETTINGS_FILE_SIZE = 256,
     SETTINGS_LEGACY_FILE_SIZE = 24
 };
@@ -87,6 +89,7 @@ typedef struct Settings {
     uint8_t button_color;
     SideButtons side_buttons;
     uint8_t theme;
+    uint8_t unlock_steps;
 } Settings;
 
 Settings settings_defaults(void);

@@ -110,7 +110,7 @@ static void wheel_steps(int count)
     for (int i = 0; i < count; i++) tap(KEY_WHEEL_DOWN);
 }
 
-static void wake_requires_forty_wheel_steps_and_blocks_other_controls(void)
+static void wake_requires_the_unlock_steps_and_blocks_other_controls(void)
 {
     setup();
     tap(KEY_POWER);
@@ -125,7 +125,7 @@ static void wake_requires_forty_wheel_steps_and_blocks_other_controls(void)
     CHECK_EQUAL(volume, app_player_status().volume);
     CHECK_EQUAL(PLAYER_PAUSED, app_player_status().state);
     CHECK_EQUAL(0, app_player_status().track);
-    wheel_steps(39);
+    wheel_steps(UNLOCK_STEPS_DEFAULT - 1);
     CHECK(locked());
     tap(KEY_WHEEL_UP);
     CHECK(!locked());
@@ -139,14 +139,14 @@ static void inactivity_resets_visible_progress_and_requires_a_new_full_turn(void
     setup();
     tap(KEY_POWER);
     tap(KEY_POWER);
-    wheel_steps(20);
+    wheel_steps(UNLOCK_STEPS_DEFAULT / 2);
     CHECK_EQUAL(DEFAULT_THEME.colors.selection_background, fake_hal_pixel(31, 240));
     advance(1500);
     CHECK(locked());
     CHECK_EQUAL(DEFAULT_THEME.colors.divider, fake_hal_pixel(31, 240));
-    wheel_steps(20);
+    wheel_steps(UNLOCK_STEPS_DEFAULT / 2);
     CHECK(locked());
-    wheel_steps(20);
+    wheel_steps(UNLOCK_STEPS_DEFAULT / 2);
     CHECK(!locked());
 }
 
@@ -155,7 +155,7 @@ static void power_can_sleep_a_locked_screen_and_dark_media_controls_still_work(v
     setup();
     tap(KEY_POWER);
     tap(KEY_POWER);
-    wheel_steps(10);
+    wheel_steps(UNLOCK_STEPS_DEFAULT / 4);
     tap(KEY_POWER);
     CHECK(!fake_hal_display_on());
     tap(KEY_PLAY);
@@ -164,16 +164,16 @@ static void power_can_sleep_a_locked_screen_and_dark_media_controls_still_work(v
     CHECK(!fake_hal_display_on());
     tap(KEY_POWER);
     CHECK(locked());
-    wheel_steps(30);
+    wheel_steps(UNLOCK_STEPS_DEFAULT - 1);
     CHECK(locked());
-    wheel_steps(10);
+    wheel_steps(1);
     CHECK(!locked());
 }
 
 static void idle_deadline_and_real_wheel_presses_control_the_progress(void)
 {
     WheelLock lock;
-    wheel_lock_begin(&lock, UINT32_MAX - 1000u);
+    wheel_lock_begin(&lock, UNLOCK_STEPS_DEFAULT, UINT32_MAX - 1000u);
     CHECK(!wheel_lock_key(&lock, (KeyEvent){KEY_WHEEL_UP, KEY_GESTURE_PRESS}, UINT32_MAX - 1000u));
     wheel_lock_update(&lock, 498);
     CHECK_EQUAL(1, lock.steps);
@@ -311,10 +311,31 @@ static void hybrid_taps_skip_and_holds_change_volume_without_a_release_skip(void
     CHECK_EQUAL(volume, app_player_status().volume);
 }
 
+static void start_with(Settings settings)
+{
+    setup();
+    SettingsStore store = {.settings = settings};
+    CHECK(settings_store_save(&store));
+    app_start();
+}
+
+static void the_unlock_steps_can_be_chosen(void)
+{
+    Settings settings = settings_defaults();
+    settings.unlock_steps = 5;
+    start_with(settings);
+    tap(KEY_POWER);
+    tap(KEY_POWER);
+    wheel_steps(4);
+    CHECK(locked());
+    wheel_steps(1);
+    CHECK(!locked());
+}
+
 static void render_lock(const char *path, int steps)
 {
     WheelLock lock;
-    wheel_lock_begin(&lock, 0);
+    wheel_lock_begin(&lock, UNLOCK_STEPS_DEFAULT, 0);
     for (int i = 0; i < steps; i++)
         wheel_lock_key(&lock, (KeyEvent){KEY_WHEEL_DOWN, KEY_GESTURE_PRESS}, (uint32_t)i);
     Theme theme = DEFAULT_THEME;
@@ -356,8 +377,9 @@ int main(int argc, char **argv)
         TEST_CASE(side_button_preference_controls_tracks_in_light_and_dark_but_not_on_lock),
         TEST_CASE(default_side_buttons_still_adjust_volume),
         TEST_CASE(now_playing_is_first_and_the_root_has_no_diagnostics),
+        TEST_CASE(the_unlock_steps_can_be_chosen),
         TEST_CASE(restart_restores_the_saved_button_colour),
-        TEST_CASE(wake_requires_forty_wheel_steps_and_blocks_other_controls),
+        TEST_CASE(wake_requires_the_unlock_steps_and_blocks_other_controls),
         TEST_CASE(inactivity_resets_visible_progress_and_requires_a_new_full_turn),
         TEST_CASE(power_can_sleep_a_locked_screen_and_dark_media_controls_still_work),
         TEST_CASE(idle_deadline_and_real_wheel_presses_control_the_progress),
@@ -368,7 +390,7 @@ int main(int argc, char **argv)
     int result = test_run_all(cases, TEST_CASE_COUNT(cases));
     if (argc == 3) {
         render_lock(argv[1], 0);
-        render_lock(argv[2], 20);
+        render_lock(argv[2], UNLOCK_STEPS_DEFAULT / 2);
     }
     return result;
 }

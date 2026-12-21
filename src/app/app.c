@@ -351,7 +351,7 @@ static void dispatch_event(KeyEvent event, uint32_t now_ms)
 #if defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)
     if (was_dark && app.power.display_on && event.key == KEY_POWER &&
         event.gesture == KEY_GESTURE_PRESS) {
-        wheel_lock_begin(&app.wheel_lock, now_ms);
+        wheel_lock_begin(&app.wheel_lock, app.settings.settings.unlock_steps, now_ms);
     }
 #else
     (void)was_dark;
