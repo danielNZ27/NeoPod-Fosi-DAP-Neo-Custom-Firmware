@@ -311,6 +311,35 @@ static void hybrid_taps_skip_and_holds_change_volume_without_a_release_skip(void
     CHECK_EQUAL(volume, app_player_status().volume);
 }
 
+static void unlock_can_always_land_in_cover_flow(void)
+{
+    setup();
+    SettingsStore store = {.settings = settings_defaults()};
+    store.settings.unlock_screen = UNLOCK_COVER_FLOW;
+    CHECK(settings_store_save(&store));
+    app_start();
+    CHECK(strcmp("Cover Flow", app_screen_title()) != 0);
+    for (int round = 0; round < 2; round++) {
+        tap(KEY_POWER);
+        tap(KEY_POWER);
+        CHECK(locked());
+        wheel_steps(WHEEL_UNLOCK_STEPS);
+        CHECK(!locked());
+        CHECK(strcmp("Cover Flow", app_screen_title()) == 0);
+    }
+    tap(KEY_PLAY);
+    advance(350);
+    CHECK(strcmp("Cover Flow", app_screen_title()) != 0);
+    tap(KEY_POWER);
+    tap(KEY_POWER);
+    wheel_steps(WHEEL_UNLOCK_STEPS);
+    CHECK(strcmp("Cover Flow", app_screen_title()) == 0);
+    tap(KEY_PLAY);
+    tap(KEY_PLAY);
+    advance(350);
+    CHECK(strcmp("Music", app_screen_title()) == 0);
+}
+
 static void render_lock(const char *path, int steps)
 {
     WheelLock lock;
@@ -356,6 +385,7 @@ int main(int argc, char **argv)
         TEST_CASE(side_button_preference_controls_tracks_in_light_and_dark_but_not_on_lock),
         TEST_CASE(default_side_buttons_still_adjust_volume),
         TEST_CASE(now_playing_is_first_and_the_root_has_no_diagnostics),
+        TEST_CASE(unlock_can_always_land_in_cover_flow),
         TEST_CASE(restart_restores_the_saved_button_colour),
         TEST_CASE(wake_requires_forty_wheel_steps_and_blocks_other_controls),
         TEST_CASE(inactivity_resets_visible_progress_and_requires_a_new_full_turn),

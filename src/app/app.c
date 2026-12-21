@@ -306,6 +306,32 @@ static void show_now_playing(uint32_t now_ms)
     }
 }
 
+static bool show_cover_flow(uint32_t now_ms)
+{
+    Screen *path[START_PATH_CAPACITY];
+    int count = app_screens_start_path(&app.screens, START_COVER_FLOW, path);
+    if (count < START_PATH_CAPACITY) {
+        return false;
+    }
+    if (top_screen() == path[count - 1]) {
+        return true;
+    }
+    screen_stack_apply(&app.stack, screen_action_pop_to_root(), now_ms);
+    for (int index = 0; index < count; index++) {
+        screen_stack_apply(&app.stack, screen_action_push(path[index]), now_ms);
+    }
+    app.slide.active = false;
+    use_screen_key_behaviors();
+    return true;
+}
+
+static void show_unlock_screen(uint32_t now_ms)
+{
+    if (app.settings.settings.unlock_screen != UNLOCK_COVER_FLOW || !show_cover_flow(now_ms)) {
+        show_now_playing(now_ms);
+    }
+}
+
 static void run_background(KeyEvent event)
 {
     switch (now_playing_command_for(event, false)) {
@@ -358,7 +384,7 @@ static void dispatch_event(KeyEvent event, uint32_t now_ms)
 #endif
     if (app.wheel_lock.active && app.power.display_on && event.key != KEY_POWER) {
         if (wheel_lock_key(&app.wheel_lock, event, now_ms)) {
-            show_now_playing(now_ms);
+            show_unlock_screen(now_ms);
         }
         return;
     }

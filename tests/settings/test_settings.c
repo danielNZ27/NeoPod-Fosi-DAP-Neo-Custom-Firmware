@@ -243,6 +243,26 @@ static void side_button_mode_is_saved_validated_and_defaults_for_legacy_files(vo
     CHECK_EQUAL(SIDE_BUTTONS_VOLUME, restored.side_buttons);
 }
 
+static void unlock_screen_is_saved_and_validated(void)
+{
+    Settings settings = custom_settings();
+    CHECK_EQUAL(UNLOCK_NOW_PLAYING, settings_defaults().unlock_screen);
+    settings.unlock_screen = UNLOCK_COVER_FLOW;
+    uint8_t bytes[SETTINGS_FILE_SIZE];
+    settings_encode(&settings, bytes);
+    Settings restored;
+    CHECK(settings_decode(bytes, sizeof bytes, &restored));
+    CHECK_EQUAL(UNLOCK_COVER_FLOW, restored.unlock_screen);
+    bytes[222] = 0;
+    rewrite_checksum(bytes);
+    CHECK(settings_decode(bytes, sizeof bytes, &restored));
+    CHECK_EQUAL(UNLOCK_NOW_PLAYING, restored.unlock_screen);
+    CHECK_EQUAL(settings.volume, restored.volume);
+    bytes[222] = UNLOCK_SCREEN_COUNT;
+    rewrite_checksum(bytes);
+    CHECK(!settings_decode(bytes, sizeof bytes, &restored));
+}
+
 static void theme_is_saved_validated_and_defaults_for_older_settings(void)
 {
     Settings settings = custom_settings();
@@ -267,6 +287,7 @@ int main(void)
 {
     static const TestCase cases[] = {
         TEST_CASE(theme_is_saved_validated_and_defaults_for_older_settings),
+        TEST_CASE(unlock_screen_is_saved_and_validated),
         TEST_CASE(side_button_mode_is_saved_validated_and_defaults_for_legacy_files),
         TEST_CASE(button_colour_round_trips_and_legacy_files_keep_blue),
         TEST_CASE(defaults_are_comfortable),

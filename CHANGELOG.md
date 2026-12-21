@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add **Settings → Display & Controls → After unlock**. "Now Playing" (default) keeps the current behaviour; "Cover Flow" always lands in Cover Flow, whichever screen was open before.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.
