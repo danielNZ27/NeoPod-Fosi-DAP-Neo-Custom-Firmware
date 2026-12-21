@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Holding Power with the display off now shows "Goodbye" before switching off, and the music stops cleanly instead of stuttering until Power is released.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

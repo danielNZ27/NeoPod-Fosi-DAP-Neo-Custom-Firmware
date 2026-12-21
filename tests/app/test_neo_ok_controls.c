@@ -311,6 +311,43 @@ static void hybrid_taps_skip_and_holds_change_volume_without_a_release_skip(void
     CHECK_EQUAL(volume, app_player_status().volume);
 }
 
+static void click_ok(void)
+{
+    tap(KEY_PLAY);
+    advance(350);
+}
+
+static void hold_power_for(uint32_t milliseconds)
+{
+    fake_hal_queue_transition(KEY_POWER, true, now);
+    advance(20);
+    advance(milliseconds - 20);
+    fake_hal_queue_transition(KEY_POWER, false, now);
+    advance(20);
+}
+
+static void holding_power_while_locked_says_goodbye_and_stops_the_music(void)
+{
+    for (int lit = 0; lit < 2; lit++) {
+        setup();
+        tap(KEY_POWER);
+        click_ok();
+        CHECK_EQUAL(HAL_AUDIO_PLAYING, hal_audio_status().state);
+        if (lit) {
+            tap(KEY_POWER);
+            CHECK(locked());
+        }
+        hold_power_for(2050);
+        CHECK(fake_hal_display_on());
+        CHECK_EQUAL(0, fake_hal_power_off_count());
+        advance(700);
+        advance(700);
+        CHECK_EQUAL(1, fake_hal_power_off_count());
+        CHECK(!fake_hal_display_on());
+        CHECK(hal_audio_status().state != HAL_AUDIO_PLAYING);
+    }
+}
+
 static void render_lock(const char *path, int steps)
 {
     WheelLock lock;
@@ -356,6 +393,7 @@ int main(int argc, char **argv)
         TEST_CASE(side_button_preference_controls_tracks_in_light_and_dark_but_not_on_lock),
         TEST_CASE(default_side_buttons_still_adjust_volume),
         TEST_CASE(now_playing_is_first_and_the_root_has_no_diagnostics),
+        TEST_CASE(holding_power_while_locked_says_goodbye_and_stops_the_music),
         TEST_CASE(restart_restores_the_saved_button_colour),
         TEST_CASE(wake_requires_forty_wheel_steps_and_blocks_other_controls),
         TEST_CASE(inactivity_resets_visible_progress_and_requires_a_new_full_turn),

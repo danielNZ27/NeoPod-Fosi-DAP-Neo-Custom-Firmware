@@ -207,6 +207,9 @@ static void finish_shut_down(void)
     app.saying_goodbye = false;
     set_display(false);
     app.powered_off = true;
+    if (hal_audio_status().state == HAL_AUDIO_PLAYING) {
+        hal_audio_pause();
+    }
     hal_power_off();
 }
 
@@ -353,8 +356,6 @@ static void dispatch_event(KeyEvent event, uint32_t now_ms)
         event.gesture == KEY_GESTURE_PRESS) {
         wheel_lock_begin(&app.wheel_lock, now_ms);
     }
-#else
-    (void)was_dark;
 #endif
     if (app.wheel_lock.active && app.power.display_on && event.key != KEY_POWER) {
         if (wheel_lock_key(&app.wheel_lock, event, now_ms)) {
@@ -377,6 +378,10 @@ static void dispatch_event(KeyEvent event, uint32_t now_ms)
     }
 #endif
     if (outcome.shutdown) {
+        if (was_dark) {
+            power_policy_wake(&app.power, now_ms);
+            set_display(true);
+        }
         shut_down(GOODBYE_TEXT);
     } else if (outcome.background) {
         run_background(event);
