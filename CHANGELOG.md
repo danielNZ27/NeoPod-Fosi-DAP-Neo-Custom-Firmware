@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add **Settings → Display & Controls → Locked double OK**: with the display off, a double click on OK can wake the player to the lock screen ("Wake") instead of skipping to the next track ("Next track", default).
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

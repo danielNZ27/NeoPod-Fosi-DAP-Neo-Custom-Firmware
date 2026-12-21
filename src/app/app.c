@@ -385,6 +385,18 @@ static void dispatch_event(KeyEvent event, uint32_t now_ms)
     }
 }
 
+#if defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)
+static void dispatch_dark_double_click(uint32_t now_ms)
+{
+    if (app.settings.settings.locked_double_click == LOCKED_DOUBLE_CLICK_WAKE) {
+        power_policy_wake(&app.power, now_ms);
+        wheel_lock_begin(&app.wheel_lock, now_ms);
+    } else {
+        player_skip(&app.player, 1);
+    }
+}
+#endif
+
 static void dispatch_key_events(uint32_t now_ms)
 {
     KeyEvent event;
@@ -405,7 +417,7 @@ static void dispatch_key_events(uint32_t now_ms)
                 if (app.display_on) {
                     dispatch_event((KeyEvent){KEY_BACK, KEY_GESTURE_PRESS}, now_ms);
                 } else {
-                    player_skip(&app.player, 1);
+                    dispatch_dark_double_click(now_ms);
                 }
             } else {
                 ok_pending = true;
