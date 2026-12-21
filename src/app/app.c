@@ -472,6 +472,10 @@ static void update_power(uint32_t now_ms)
 
 static void update_screen(uint32_t now_ms)
 {
+    if (app.wheel_lock.active) {
+        now_playing_refresh(&app.screens.now_playing, now_ms);
+        return;
+    }
     Screen *screen = top_screen();
     if (screen->update != NULL) {
         screen->update(screen->context, now_ms);
@@ -529,6 +533,18 @@ static void draw_slide(Canvas *canvas, Screen *arriving)
     }
 }
 
+static void draw_lock(const AppState *state, Canvas *canvas)
+{
+    const NowPlayingScreen *playing = &state->screens.now_playing;
+    Image cover;
+    LockTrack track = {.title = playing->title,
+                       .artist = playing->artist,
+                       .album = playing->album,
+                       .cover = now_playing_cover(playing, &cover) ? &cover : NULL};
+    wheel_lock_draw(&state->wheel_lock, playing->status.has_track ? &track : NULL, canvas,
+                    &APP_THEME);
+}
+
 static void draw_frame(void *context, Canvas *canvas)
 {
     const AppState *state = context;
@@ -536,7 +552,7 @@ static void draw_frame(void *context, Canvas *canvas)
         return;
     }
     if (state->wheel_lock.active) {
-        wheel_lock_draw(&state->wheel_lock, canvas, &APP_THEME);
+        draw_lock(state, canvas);
         return;
     }
     Screen *screen = screen_stack_top(&state->stack);

@@ -91,4 +91,6 @@ NowPlayingFeedback now_playing_feedback_for(NowPlayingCommand command, PlayerSta
 bool now_playing_feedback_visible(NowPlayingFeedback feedback, uint32_t started_ms,
                                   uint32_t now_ms);
 int now_playing_volume_width(uint8_t volume, int width);
+void now_playing_refresh(NowPlayingScreen *now_playing, uint32_t now_ms);
+bool now_playing_cover(const NowPlayingScreen *now_playing, Image *image);
 Screen *now_playing_screen_init(NowPlayingScreen *now_playing, NowPlayingConfig config);

@@ -512,21 +512,26 @@ static bool showing(const NowPlayingScreen *now_playing, NowPlayingFeedback feed
                                         now_playing->now_ms);
 }
 
-static void update(void *context, uint32_t now_ms)
+void now_playing_refresh(NowPlayingScreen *now_playing, uint32_t now_ms)
 {
-    NowPlayingScreen *now_playing = context;
     refresh(now_playing, now_ms);
-    if ((now_playing->controls_active || now_playing->volume_mode) &&
-        now_ms >= now_playing->controls_active_until_ms) {
-        now_playing->controls_active = false;
-        now_playing->volume_mode = false;
-    }
     if (now_playing->config.covers != NULL && now_playing->status.has_track) {
         cover_cache_load_full(now_playing->config.covers, now_playing->album_index);
     }
 }
 
-static bool current_cover(const NowPlayingScreen *now_playing, Image *image)
+static void update(void *context, uint32_t now_ms)
+{
+    NowPlayingScreen *now_playing = context;
+    now_playing_refresh(now_playing, now_ms);
+    if ((now_playing->controls_active || now_playing->volume_mode) &&
+        now_ms >= now_playing->controls_active_until_ms) {
+        now_playing->controls_active = false;
+        now_playing->volume_mode = false;
+    }
+}
+
+bool now_playing_cover(const NowPlayingScreen *now_playing, Image *image)
 {
     const CoverCache *covers = now_playing->config.covers;
     return covers != NULL && now_playing->has_text &&
@@ -537,7 +542,7 @@ static int text_left(const NowPlayingScreen *now_playing)
 {
     Image ignored;
     int padding = now_playing->config.theme->metrics.padding;
-    return current_cover(now_playing, &ignored) ? padding + COVER_FULL_SIZE + COVER_GAP : padding;
+    return now_playing_cover(now_playing, &ignored) ? padding + COVER_FULL_SIZE + COVER_GAP : padding;
 }
 
 static Rect column_area(const NowPlayingScreen *now_playing, int top, int height)
@@ -556,7 +561,7 @@ static void draw_cover(const NowPlayingScreen *now_playing, Canvas *canvas)
                            : theme->metrics.padding;
     int top = is_portrait ? PORTRAIT_COVER_TOP : COVER_TOP;
     Image cover;
-    if (!current_cover(now_playing, &cover)) {
+    if (!now_playing_cover(now_playing, &cover)) {
         if (is_portrait) {
             Rect box = {left, top, size, size};
             canvas_fill_rect(canvas, box, theme->colors.header_background);
@@ -847,7 +852,7 @@ static void draw_badge(const NowPlayingScreen *now_playing, Canvas *canvas)
     }
     const Theme *theme = now_playing->config.theme;
     bool is_portrait = theme_is_portrait(theme);
-    if (!is_portrait && !current_cover(now_playing, &cover)) {
+    if (!is_portrait && !now_playing_cover(now_playing, &cover)) {
         return;
     }
     int cover_size = is_portrait ? (theme->ipod ? 184 : PORTRAIT_COVER_SIZE) : COVER_FULL_SIZE;

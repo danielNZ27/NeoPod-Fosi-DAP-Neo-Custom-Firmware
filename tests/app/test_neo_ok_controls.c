@@ -140,10 +140,10 @@ static void inactivity_resets_visible_progress_and_requires_a_new_full_turn(void
     tap(KEY_POWER);
     tap(KEY_POWER);
     wheel_steps(20);
-    CHECK_EQUAL(DEFAULT_THEME.colors.selection_background, fake_hal_pixel(31, 240));
+    CHECK_EQUAL(DEFAULT_THEME.colors.selection_background, fake_hal_pixel(31, 274));
     advance(1500);
     CHECK(locked());
-    CHECK_EQUAL(DEFAULT_THEME.colors.divider, fake_hal_pixel(31, 240));
+    CHECK_EQUAL(DEFAULT_THEME.colors.divider, fake_hal_pixel(31, 274));
     wheel_steps(20);
     CHECK(locked());
     wheel_steps(20);
@@ -311,6 +311,36 @@ static void hybrid_taps_skip_and_holds_change_volume_without_a_release_skip(void
     CHECK_EQUAL(volume, app_player_status().volume);
 }
 
+static bool title_area_has_text(void)
+{
+    for (int y = 192; y < 212; y++) {
+        for (int x = 10; x < 230; x++) {
+            if (fake_hal_pixel(x, y) == DEFAULT_THEME.colors.text) return true;
+        }
+    }
+    return false;
+}
+
+static void the_lock_screen_shows_the_current_track(void)
+{
+    setup();
+    tap(KEY_POWER);
+    tap(KEY_POWER);
+    advance(40);
+    CHECK(locked());
+    CHECK(title_area_has_text());
+    fake_hal_reset();
+    now = 1000;
+    fake_hal_set_milliseconds(now);
+    app_start();
+    advance(5000);
+    tap(KEY_POWER);
+    tap(KEY_POWER);
+    advance(40);
+    CHECK(locked());
+    CHECK(!title_area_has_text());
+}
+
 static void render_lock(const char *path, int steps)
 {
     WheelLock lock;
@@ -322,7 +352,7 @@ static void render_lock(const char *path, int steps)
     theme.metrics.screen_height = 320;
     static Color pixels[240 * 320];
     Canvas canvas = canvas_make(pixels, (Rect){0, 0, 240, 320});
-    wheel_lock_draw(&lock, &canvas, &theme);
+    wheel_lock_draw(&lock, NULL, &canvas, &theme);
     FILE *out = fopen(path, "wb");
     CHECK(out != NULL);
     if (!out) return;
@@ -356,6 +386,7 @@ int main(int argc, char **argv)
         TEST_CASE(side_button_preference_controls_tracks_in_light_and_dark_but_not_on_lock),
         TEST_CASE(default_side_buttons_still_adjust_volume),
         TEST_CASE(now_playing_is_first_and_the_root_has_no_diagnostics),
+        TEST_CASE(the_lock_screen_shows_the_current_track),
         TEST_CASE(restart_restores_the_saved_button_colour),
         TEST_CASE(wake_requires_forty_wheel_steps_and_blocks_other_controls),
         TEST_CASE(inactivity_resets_visible_progress_and_requires_a_new_full_turn),

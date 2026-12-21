@@ -138,7 +138,9 @@ int main(int argc, char **argv)
     wheel_lock_begin(&lock, 0);
     for (uint32_t i = 0; i < 25; i++)
         wheel_lock_key(&lock, (KeyEvent){KEY_WHEEL_DOWN, KEY_GESTURE_PRESS}, i);
-    wheel_lock_draw(&lock, &canvas, &APP_THEME);
+    Image lock_cover = {.pixels = covers.full, .width = COVER_FULL_SIZE, .height = COVER_FULL_SIZE};
+    LockTrack lock_track = {"Back In Black", "AC/DC", "Back In Black", &lock_cover};
+    wheel_lock_draw(&lock, &lock_track, &canvas, &APP_THEME);
     if (!save(argv[1], "lock-teal")) return 1;
     app_theme_select(1, 3);
     settings.settings.theme = 1;

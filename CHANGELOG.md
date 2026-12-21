@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Neo lock screen shows the cover, title, artist and album of the current track. The padlock remains when nothing is loaded.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.
