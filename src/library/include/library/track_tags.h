@@ -58,5 +58,5 @@ typedef struct TrackTags {
 TagFormat track_tags_format_for_name(const char *name);
 bool track_tags_read(ByteSource source, uint32_t size, TagFormat format, TrackTags *tags);
 bool tags_decode_ogg_picture(ByteSource source, uint32_t size, uint32_t b64_offset,
-                             uint32_t b64_length, void *memory, uint32_t memory_size,
+                             uint32_t b64_length, void *grid, void *memory, uint32_t memory_size,
                              uint16_t *full, uint16_t *half);

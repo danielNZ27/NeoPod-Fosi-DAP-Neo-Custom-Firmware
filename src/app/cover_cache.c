@@ -1,5 +1,7 @@
 #include "cover_cache.h"
 
+static Color full_cover_pixels[COVER_FULL_PIXELS];
+
 const char COVER_CACHE_PATH[] = "/.echo/covers.bin";
 
 static bool read_file(void *context, uint32_t offset, void *buffer, uint32_t length)
@@ -8,7 +10,7 @@ static bool read_file(void *context, uint32_t offset, void *buffer, uint32_t len
     return hal_file_read(cache->file, offset, buffer, length);
 }
 
-static void clear_slots(CoverCache *cache)
+void cover_cache_forget(CoverCache *cache)
 {
     for (int slot = 0; slot < COVER_CACHE_SLOTS; slot++) {
         cache->halves[slot].state = COVER_EMPTY;
@@ -21,7 +23,8 @@ void cover_cache_open(CoverCache *cache, const Library *library)
 {
     cache->library = library;
     cache->available = false;
-    clear_slots(cache);
+    cache->full = full_cover_pixels;
+    cover_cache_forget(cache);
     if (!hal_file_open(&cache->file, COVER_CACHE_PATH)) {
         return;
     }

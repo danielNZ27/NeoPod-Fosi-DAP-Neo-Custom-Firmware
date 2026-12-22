@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "core/hash.h"
+#include "image/cover_grid.h"
 #include "image/cover_image.h"
 #include "library/covers.h"
 #include "library/library.h"
@@ -62,7 +63,7 @@ typedef struct CoverState {
     uint32_t key;
     char path[SCAN_PATH_CAPACITY + 2];
     CoverMatch matches[STEM_COUNT];
-    uint16_t full[COVER_FULL_PIXELS];
+    uint16_t *full;
     uint16_t half[COVER_HALF_PIXELS];
     uint16_t folders[MAX_FOLDERS];
     uint32_t folder_count;
@@ -75,6 +76,7 @@ typedef struct CoverState {
     uint32_t count;
     uint32_t kept;
     uint32_t next_slot;
+    CoverGrid *grid;
     uint8_t *decode_memory;
     uint32_t decode_size;
 } CoverState;
@@ -132,13 +134,18 @@ static CoverState *prepare(const CoverJob *job, uint32_t albums, CoverLayout lay
 {
     uint8_t *cursor = job->memory;
     uint8_t *end = cursor + job->size;
+    CoverGrid *grid = (CoverGrid *)take(&cursor, end, sizeof(CoverGrid));
+    if (job->listing != NULL) {
+        cursor = job->listing;
+        end = cursor + job->listing_size;
+    }
     uint32_t capacity = index_capacity(layout, albums, previous);
     CoverState *state = (CoverState *)take(&cursor, end, sizeof(CoverState));
     CoverEntry *index = (CoverEntry *)take(&cursor, end, capacity * sizeof(CoverEntry) + 1);
     uint16_t *slots = (uint16_t *)take(&cursor, end, capacity * sizeof(uint16_t) + 1);
     uint8_t *claimed = take(&cursor, end, bit_bytes(capacity) + 1);
     uint8_t *used_slots = take(&cursor, end, bit_bytes(layout.slots) + 1);
-    if (state == NULL || index == NULL || slots == NULL || claimed == NULL || used_slots == NULL) {
+    if (grid == NULL || state == NULL || index == NULL || slots == NULL || claimed == NULL || used_slots == NULL) {
         return NULL;
     }
     clear(used_slots, bit_bytes(layout.slots));
@@ -151,8 +158,14 @@ static CoverState *prepare(const CoverJob *job, uint32_t albums, CoverLayout lay
     state->count = 0;
     state->kept = 0;
     state->next_slot = 0;
+    state->grid = grid;
     state->decode_memory = cursor;
     state->decode_size = (uint32_t)(end - cursor);
+    if (state->decode_size < FULL_BYTES + 16) {
+        return NULL;
+    }
+    uint8_t *full = end - FULL_BYTES;
+    state->full = (uint16_t *)(full - (uintptr_t)full % sizeof(uint16_t));
     return state;
 }
 
@@ -523,10 +536,10 @@ static bool decode_art(CoverState *state, const ArtFile *art)
 {
     if (art->ogg_picture) {
         return tags_decode_ogg_picture(art->source, art->source_size, art->offset, art->length,
-            state->decode_memory, state->decode_size, state->full, state->half);
+            state->grid, state->decode_memory, state->decode_size, state->full, state->half);
     }
     ImageSource image = {art->source.read, art->source.context, art->offset, art->length};
-    return cover_image_decode(image, state->decode_memory, state->decode_size, state->full,
+    return cover_image_decode(image, state->grid, state->decode_memory, state->decode_size, state->full,
                               state->half) == COVER_IMAGE_OK;
 }
 

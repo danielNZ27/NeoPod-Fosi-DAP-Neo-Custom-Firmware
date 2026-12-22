@@ -47,7 +47,7 @@ static CoverImageResult decode(Memory *memory, uint16_t *full, uint16_t *half)
 {
     static uint8_t scratch[SCRATCH_BYTES];
     ImageSource source = {read_memory, memory, 0, memory->size};
-    return cover_image_decode(source, scratch, sizeof scratch, full, half);
+    return cover_image_decode(source, NULL, scratch, sizeof scratch, full, half);
 }
 
 static bool write_record(const char *path, const uint16_t *full, const uint16_t *half)

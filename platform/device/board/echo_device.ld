@@ -28,7 +28,8 @@ SECTIONS
     .bss (NOLOAD) :
     {
         device_bss_start = .;
-        *(.bss .bss.*)
+        *(EXCLUDE_FILE(*cover_cache.c.obj *updater.c.obj) .bss EXCLUDE_FILE(*cover_cache.c.obj *updater.c.obj) .bss.*)
+        *updater.c.obj(.bss .bss.target_chunk .bss.header*)
         . = ALIGN(4);
         device_bss_end = .;
     } > DATA_RAM
@@ -43,6 +44,10 @@ SECTIONS
     .high_ram (NOLOAD) :
     {
         *(.high_ram .high_ram.*)
+        /* Only read after cover_cache_open, which app_start calls again after a rescan. */
+        *cover_cache.c.obj(.bss .bss.*)
+        /* A scratch buffer that is filled before each use, never during a rescan. */
+        *updater.c.obj(.bss.source_chunk)
         . = ALIGN(4);
     } > HIGH_RAM
 
@@ -59,4 +64,4 @@ SECTIONS
 ASSERT(ADDR(.code) == 0x03050000, "the code vector table must be at 0x03050000")
 ASSERT(ADDR(.data) == 0x03004000, "the entry vector must be at 0x03004000")
 ASSERT(SIZEOF(.data) == 8, "only the entry vector may be in .data: make initialised globals const")
-ASSERT(device_noinit_end <= 0x0304C000, ".data, .bss and .noinit must end below 0x0304C000")
+ASSERT(device_noinit_end <= 0x0304A200, ".data, .bss and .noinit must end below 0x0304A200, the highest end proven on a Neo")

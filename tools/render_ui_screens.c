@@ -57,6 +57,7 @@ int main(int argc, char **argv)
     player_init(&player, &library.library);
     if (!player_play_list(&player, (BrowseQuery){.kind = BROWSE_ALBUM_TRACKS,
         .group = LIBRARY_ARTISTS, .subject = 0, .artist = LIBRARY_NONE}, 0, 7)) return 1;
+    cover_cache_open(&covers, &library.library);
     FILE *art = fopen(argv[2], "rb");
     if (!art) return 1;
     size_t count = fread(covers.full, sizeof(Color), COVER_FULL_PIXELS, art);

@@ -940,6 +940,18 @@ static void a_new_firmware_rebuilds_a_library_it_cannot_read(void)
     CHECK_EQUAL(2, fake_hal_scratch_borrow_count());
 }
 
+static void a_new_firmware_rebuilds_covers_of_another_size(void)
+{
+    start_on_a_fresh_card(HAL_RESERVE_CREATED);
+    step();
+    static const uint8_t OLD_SIZE[2] = {112, 0};
+    CHECK(hal_file_write_at("/.echo/covers.bin", 8, OLD_SIZE, sizeof OLD_SIZE));
+    fake_hal_set_version("newer");
+    restart_app();
+    step();
+    CHECK_EQUAL(2, fake_hal_scratch_borrow_count());
+}
+
 static void a_different_stored_fingerprint_is_rescanned_after_usb(void)
 {
     start_on_a_fresh_card(HAL_RESERVE_CREATED);
@@ -1829,6 +1841,7 @@ int main(void)
         TEST_CASE(the_music_check_after_usb_says_so_before_walking_the_card),
         TEST_CASE(a_new_firmware_rescans_music_that_changed),
         TEST_CASE(a_new_firmware_rebuilds_a_library_it_cannot_read),
+        TEST_CASE(a_new_firmware_rebuilds_covers_of_another_size),
         TEST_CASE(a_card_that_cannot_be_walked_is_rescanned_after_usb),
         TEST_CASE(a_full_card_says_it_is_full),
         TEST_CASE(an_empty_battery_saves_and_turns_the_player_off),

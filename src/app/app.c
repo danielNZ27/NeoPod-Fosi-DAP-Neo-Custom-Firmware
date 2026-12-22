@@ -789,6 +789,8 @@ static void run_rescan(void)
     if (outcome.result == SCAN_OK) {
         music_check_remember(music_check_fingerprint());
         app_start();
+    } else {
+        cover_cache_forget(&app.covers);
     }
     app_wake();
     toast_show(&app.toast, text, hal_clock_milliseconds());
@@ -826,7 +828,8 @@ void app_step(void)
         bool changed = hal_system_restart_pending();
         if (!changed) {
             app_show_notice("Music", "Checking for changes...");
-            changed = !music_check_unchanged() || !library_store_open(&app.library);
+            changed = !music_check_unchanged() || !library_store_open(&app.library) ||
+                      (music_check_firmware_is_new() && !app.covers.available);
         }
         if (!changed) {
             music_check_note_firmware();

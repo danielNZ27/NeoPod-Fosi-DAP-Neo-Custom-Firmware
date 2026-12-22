@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Neo covers are stored at 176 × 176 instead of 128 × 128. Cover Flow and Now Playing show them larger and without scaling, with a shorter Cover Flow reflection. Now Playing returns to the small cover while the controls are open. The first start after the update rebuilds the covers once.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.

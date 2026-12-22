@@ -9,6 +9,7 @@
 #include "library/library_scan.h"
 
 enum {
+    LISTING_SIZE = 112000,
     MAX_FILES = 16,
     PATH_CAPACITY = 64,
     COVER_SIDE = 112,
@@ -327,6 +328,7 @@ static void reset(void)
 static ScanResult rescan(bool keep, CoverStats *stats)
 {
     static uint8_t memory[MEMORY_SIZE];
+    static uint8_t listing[LISTING_SIZE];
     ScanFileSystem files = {card_open_dir,  card_next_entry, card_close_dir,
                             card_open_file, card_close_file, NULL};
     ScanStats scan_stats;
@@ -346,7 +348,9 @@ static ScanResult rescan(bool keep, CoverStats *stats)
                     .previous = {keep ? buffer_read : NULL, &covers_file},
                     .capacity = covers_capacity,
                     .memory = memory,
-                    .size = sizeof memory};
+                    .size = sizeof memory,
+                    .listing = listing,
+                    .listing_size = sizeof listing};
     return cover_build(&job, stats);
 }
 

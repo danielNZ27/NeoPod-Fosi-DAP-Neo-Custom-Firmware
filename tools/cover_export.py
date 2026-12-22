@@ -12,6 +12,7 @@ MAGIC = b"EMCV"
 VERSION = 1
 FULL_SIZE = 128
 HALF_SIZE = 64
+NEO_FULL_SIZE = 176
 HEADER = struct.Struct("<4sHHHHI")
 ENTRY = struct.Struct("<II")
 FNV_OFFSET = 2166136261
@@ -34,6 +35,14 @@ EMBEDDED_ART = 1
 FILE_ART = 2
 WORD_MASK = 0xFFFFFFFF
 UNKNOWN_STAMP = 0
+
+
+def use_full_size(size):
+    global FULL_SIZE, HALF_SIZE, RECORD_BYTES, SLOT_BYTES
+    FULL_SIZE = size
+    HALF_SIZE = size // 2
+    RECORD_BYTES = (FULL_SIZE * FULL_SIZE + HALF_SIZE * HALF_SIZE) * 2
+    SLOT_BYTES = ENTRY.size + STAMP.size + RECORD_BYTES
 
 
 @dataclass

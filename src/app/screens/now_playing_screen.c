@@ -35,6 +35,11 @@ enum {
     BITRATE_CAPACITY = 24,
     RATE_CAPACITY = 16,
     PORTRAIT_COVER_SIZE = 112,
+    PORTRAIT_LARGE_COVER_SIZE = 176,
+    LARGE_TITLE_TOP = 208,
+    LARGE_ARTIST_TOP = 230,
+    LARGE_DETAIL_TOP = 254,
+    LARGE_MODES_TOP = 270,
     PORTRAIT_COVER_TOP = 28,
     PORTRAIT_TITLE_TOP = 146,
     PORTRAIT_ARTIST_TOP = 170,
@@ -533,6 +538,24 @@ static bool current_cover(const NowPlayingScreen *now_playing, Image *image)
            cover_cache_full(covers, now_playing->album_index, image) == COVER_LOADED;
 }
 
+static bool controls_showing(const NowPlayingScreen *now_playing)
+{
+    return now_playing->volume_mode ||
+           (now_playing->controls_active &&
+            now_playing->now_ms < now_playing->controls_active_until_ms);
+}
+
+static bool large_cover(const NowPlayingScreen *now_playing)
+{
+    return now_playing->config.theme->ipod ||
+           (!now_playing->scrubbing && !controls_showing(now_playing));
+}
+
+static int portrait_cover_size(const NowPlayingScreen *now_playing)
+{
+    return large_cover(now_playing) ? PORTRAIT_LARGE_COVER_SIZE : PORTRAIT_COVER_SIZE;
+}
+
 static int text_left(const NowPlayingScreen *now_playing)
 {
     Image ignored;
@@ -551,7 +574,7 @@ static void draw_cover(const NowPlayingScreen *now_playing, Canvas *canvas)
 {
     const Theme *theme = now_playing->config.theme;
     bool is_portrait = theme_is_portrait(theme);
-    int size = is_portrait ? (theme->ipod ? 184 : PORTRAIT_COVER_SIZE) : COVER_FULL_SIZE;
+    int size = is_portrait ? portrait_cover_size(now_playing) : COVER_FULL_SIZE;
     int left = is_portrait ? (theme->metrics.screen_width - size) / 2
                            : theme->metrics.padding;
     int top = is_portrait ? PORTRAIT_COVER_TOP : COVER_TOP;
@@ -607,6 +630,17 @@ static void draw_track_text(const NowPlayingScreen *now_playing, Canvas *canvas)
         draw_text_line(now_playing, canvas,
                        (Label){line_area(theme, 236, TEXT_LINE_HEIGHT), now_playing->artist},
                        artist, true);
+        return;
+    }
+    if (is_portrait && large_cover(now_playing)) {
+        draw_text_line(
+            now_playing, canvas,
+            (Label){line_area(theme, LARGE_TITLE_TOP, TEXT_LINE_HEIGHT), now_playing->title}, title,
+            true);
+        draw_text_line(
+            now_playing, canvas,
+            (Label){line_area(theme, LARGE_ARTIST_TOP, TEXT_LINE_HEIGHT), now_playing->artist},
+            artist, true);
         return;
     }
     if (is_portrait) {
@@ -726,7 +760,7 @@ static void draw_outline(Canvas *canvas, Rect area, Color color)
 static void draw_format(const NowPlayingScreen *now_playing, Canvas *canvas)
 {
     const Theme *theme = now_playing->config.theme;
-    if (theme->ipod) return;
+    if (theme->ipod || (theme_is_portrait(theme) && large_cover(now_playing))) return;
     HalAudioFormat format = now_playing->status.format;
     const char *codec = now_playing_codec_name(format.codec);
     if (codec[0] == '\0') {
@@ -789,7 +823,8 @@ static void draw_details(const NowPlayingScreen *now_playing, Canvas *canvas)
                 ? SHUFFLE_TEXT[now_playing->status.shuffle] : "Normal");
     }
     if (detail[0] != '\0') {
-        Rect area = is_portrait ? line_area(theme, PORTRAIT_DETAIL_TOP, SMALL_LINE_HEIGHT)
+        int detail_top = large_cover(now_playing) ? LARGE_DETAIL_TOP : PORTRAIT_DETAIL_TOP;
+        Rect area = is_portrait ? line_area(theme, detail_top, SMALL_LINE_HEIGHT)
                                 : column_area(now_playing, DETAIL_TOP, SMALL_LINE_HEIGHT);
         if (is_portrait) {
             area = label_centered_area(style.font, area, detail);
@@ -809,7 +844,8 @@ static void draw_details(const NowPlayingScreen *now_playing, Canvas *canvas)
         string_builder_append(&hint, "OK: Seek track");
     }
     if (modes[0] != '\0') {
-        Rect modes_area = is_portrait ? line_area(theme, PORTRAIT_MODES_TOP, SMALL_LINE_HEIGHT)
+        int modes_top = large_cover(now_playing) ? LARGE_MODES_TOP : PORTRAIT_MODES_TOP;
+        Rect modes_area = is_portrait ? line_area(theme, modes_top, SMALL_LINE_HEIGHT)
                                       : column_area(now_playing, MODES_TOP, SMALL_LINE_HEIGHT);
         if (is_portrait) {
             modes_area = label_centered_area(style.font, modes_area, modes);
@@ -850,7 +886,7 @@ static void draw_badge(const NowPlayingScreen *now_playing, Canvas *canvas)
     if (!is_portrait && !current_cover(now_playing, &cover)) {
         return;
     }
-    int cover_size = is_portrait ? (theme->ipod ? 184 : PORTRAIT_COVER_SIZE) : COVER_FULL_SIZE;
+    int cover_size = is_portrait ? portrait_cover_size(now_playing) : COVER_FULL_SIZE;
     int center_x = is_portrait ? theme->metrics.screen_width / 2
                                : theme->metrics.padding + cover_size / 2;
     int center_y = (is_portrait ? PORTRAIT_COVER_TOP : COVER_TOP) + cover_size / 2;

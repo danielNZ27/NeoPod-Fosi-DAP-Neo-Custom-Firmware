@@ -4,6 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef ECHO_NEO_SIM
+#define COVERS_FIXTURE "/small_covers_neo.bin"
+#else
+#define COVERS_FIXTURE "/small_covers.bin"
+#endif
+
 static uint8_t fixture_data[FIXTURE_CAPACITY];
 static uint32_t fixture_size;
 static uint8_t covers_data[FIXTURE_COVERS_CAPACITY];
@@ -35,7 +41,7 @@ const uint8_t *fixture_covers_bytes(uint32_t *size)
 {
     if (covers_size == 0) {
         covers_size =
-            load_fixture(ECHO_FIXTURE_DIR "/small_covers.bin", covers_data, sizeof covers_data);
+            load_fixture(ECHO_FIXTURE_DIR COVERS_FIXTURE, covers_data, sizeof covers_data);
     }
     *size = covers_size;
     return covers_data;

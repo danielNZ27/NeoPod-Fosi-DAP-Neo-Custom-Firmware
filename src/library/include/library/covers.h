@@ -6,8 +6,12 @@
 #include "library/byte_source.h"
 
 enum {
+#if defined(ECHO_BOARD_NEO) || defined(ECHO_NEO_SIM)
+    COVER_FULL_SIZE = 176,
+#else
     COVER_FULL_SIZE = 128,
-    COVER_HALF_SIZE = 64,
+#endif
+    COVER_HALF_SIZE = COVER_FULL_SIZE / 2,
     COVER_FULL_PIXELS = COVER_FULL_SIZE * COVER_FULL_SIZE,
     COVER_HALF_PIXELS = COVER_HALF_SIZE * COVER_HALF_SIZE,
     COVERS_VERSION = 1,

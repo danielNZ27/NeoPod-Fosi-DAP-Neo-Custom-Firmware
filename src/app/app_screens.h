@@ -40,6 +40,7 @@ enum {
 typedef struct HighRamOption {
     bool run;
     HalHighRamTest test;
+    CoverCache *covers;
 } HighRamOption;
 
 typedef struct AppOptions {

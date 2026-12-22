@@ -92,6 +92,7 @@ static ScreenAction run_high_ram_test(void *context)
     HighRamOption *option = context;
     option->test = hal_system_high_ram_test();
     option->run = true;
+    cover_cache_forget(option->covers);
     return screen_action_none();
 }
 
@@ -386,7 +387,7 @@ void diagnostics_menu_build(AppScreens *screens, AppOptions *options, const Them
         app_screens_open_item("Bluetooth", bluetooth_screen_init(&screens->bluetooth, theme));
     screens->diagnostics_items[20] =
         (MenuItem){.label = "Stall test", .select = run_stall_test, .context = NULL, .value = NULL};
-    screens->high_ram = (HighRamOption){.run = false};
+    screens->high_ram = (HighRamOption){.run = false, .covers = screens->cover_flow.config.covers};
     screens->diagnostics_items[22] = (MenuItem){.label = "High RAM",
                                                 .select = run_high_ram_test,
                                                 .context = &screens->high_ram,

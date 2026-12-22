@@ -8,6 +8,7 @@
 #include "sim_storage.h"
 
 enum {
+    LISTING_SIZE = 112000,
     MEMORY_SIZE = 384 * 1024,
     LIBRARY_CAPACITY = 4 * 1024 * 1024,
     COVERS_CAPACITY = 8 * 1024 * 1024,
@@ -123,6 +124,7 @@ static bool load(const char *folder, const char *name, Output *output)
 int main(int argc, char **argv)
 {
     static uint8_t memory[MEMORY_SIZE];
+    static uint8_t listing[LISTING_SIZE];
     static HostFiles files;
     if (argc != 3) {
         fprintf(stderr, "usage: cover_build_tool MUSIC OUTPUT_FOLDER\n");
@@ -156,6 +158,8 @@ int main(int argc, char **argv)
         .capacity = COVERS_CAPACITY,
         .memory = memory,
         .size = sizeof memory,
+        .listing = listing,
+        .listing_size = sizeof listing,
     };
     result = cover_build(&job, &cover_stats);
     if (result != SCAN_OK) {

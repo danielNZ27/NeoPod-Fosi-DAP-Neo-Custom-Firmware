@@ -59,6 +59,7 @@ class CardFile:
 
 LIBRARY_FILE = CardFile("library.db", 4 * MEBIBYTE, library_index.HEADER_SIZE)
 COVERS_FILE = CardFile("covers.bin", 80 * MEBIBYTE, cover_export.HEADER.size)
+NEO_COMPANION = "neo_scan.bin"
 SCAN_FILE = CardFile("scan.bin", 4096, SCAN_RECORD.size)
 
 
@@ -584,6 +585,8 @@ def sync(card, volume, options):
     if options.library:
         model, library_data = build_library(card)
     if options.covers:
+        if (echo / NEO_COMPANION).exists():
+            cover_export.use_full_size(cover_export.NEO_FULL_SIZE)
         covers_data = build_covers(card, album_sources(card, model, library_path), volume, options)
     if before is not None and not options.dry_run:
         forget_fingerprint(echo / SCAN_FILE.name)

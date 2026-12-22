@@ -22,5 +22,6 @@ typedef struct CoverImage {
 
 CoverImageResult png_decode(ImageReader *reader, ImageArena *arena, CoverImage *image);
 CoverImageResult jpeg_decode(ImageReader *reader, ImageArena *arena, CoverImage *image);
-CoverImageResult cover_image_decode(ImageSource source, void *memory, uint32_t size, uint16_t *full,
+CoverImageResult cover_image_decode(ImageSource source, CoverGrid *grid, void *memory,
+                                    uint32_t size, uint16_t *full,
                                     uint16_t *half);

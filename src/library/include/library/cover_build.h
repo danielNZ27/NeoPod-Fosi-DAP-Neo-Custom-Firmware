@@ -4,11 +4,12 @@
 #include <stdint.h>
 
 #include "library/byte_source.h"
+#include "library/covers.h"
 #include "library/library_builder.h"
 #include "library/library_scan.h"
 
 enum {
-    COVER_BUILD_RECORD_BYTES = (128 * 128 + 64 * 64) * 2,
+    COVER_BUILD_RECORD_BYTES = (COVER_FULL_PIXELS + COVER_HALF_PIXELS) * 2,
     COVER_BUILD_MAX_COVERS = 0xFFFF
 };
 
@@ -26,6 +27,8 @@ typedef struct CoverJob {
     uint32_t capacity;
     void *memory;
     uint32_t size;
+    void *listing;
+    uint32_t listing_size;
     CoverProgress progress;
 } CoverJob;
 

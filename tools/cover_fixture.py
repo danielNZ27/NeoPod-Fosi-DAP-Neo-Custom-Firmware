@@ -20,6 +20,7 @@ def fixture_bytes():
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Write the covers file used by the C tests")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--full-size", type=int, default=cover_export.FULL_SIZE)
     parser.add_argument("--check", action="store_true",
                         help="fail if the committed fixture differs from a fresh build")
     return parser.parse_args()
@@ -27,6 +28,7 @@ def parse_arguments():
 
 def main():
     arguments = parse_arguments()
+    cover_export.use_full_size(arguments.full_size)
     data = fixture_bytes()
     if arguments.check:
         current = arguments.output.read_bytes() if arguments.output.exists() else b""

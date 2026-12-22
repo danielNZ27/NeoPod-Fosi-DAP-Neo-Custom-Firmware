@@ -197,6 +197,8 @@ static ScanResult build_covers(const LibraryScanEntry *entry, const ScanJob *sca
         .capacity = capacity,
         .memory = scan->memory,
         .size = scan->size,
+        .listing = scan->listing,
+        .listing_size = scan->listing_size,
         .progress = {report_covers, files},
     };
     ScanResult result = entry->covers(&job, stats);

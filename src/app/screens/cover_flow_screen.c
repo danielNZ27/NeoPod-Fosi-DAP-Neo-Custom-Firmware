@@ -18,9 +18,9 @@ enum {
     REFLECTION_ROWS = 34,
     REFLECTION_LIGHT = 80,
     FLOOR_LEVEL = 16,
-    PORTRAIT_TITLE_TOP = 264,
-    PORTRAIT_ARTIST_TOP = 288,
-    PORTRAIT_REFLECTION_ROWS = 55
+    PORTRAIT_TITLE_TOP = 250,
+    PORTRAIT_ARTIST_TOP = 274,
+    PORTRAIT_REFLECTION_ROWS = 40
 };
 
 static inline bool theme_is_portrait(const Theme *theme)
@@ -45,13 +45,13 @@ static const CoverFlowLayout LAYOUT = {
 
 static const CoverFlowLayout LAYOUT_PORTRAIT = {
     .center_x = 120,
-    .center_top = 22,
-    .center_size = 150,
-    .side_offset = 96,
+    .center_top = 18,
+    .center_size = 176,
+    .side_offset = 106,
     .side_spacing = 24,
     .side_width = 44,
-    .side_near_height = 138,
-    .side_far_height = 104,
+    .side_near_height = 162,
+    .side_far_height = 122,
     .side_near_light = 220,
     .side_far_light = 130,
     .fade_start = 2 * COVER_FLOW_ONE,

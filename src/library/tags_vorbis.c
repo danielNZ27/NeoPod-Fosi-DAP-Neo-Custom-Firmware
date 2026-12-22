@@ -465,7 +465,7 @@ static bool base64_image_read(void *context, uint32_t offset, void *buffer, uint
 }
 
 bool tags_decode_ogg_picture(ByteSource source, uint32_t size, uint32_t b64_offset,
-                             uint32_t b64_length, void *memory, uint32_t memory_size,
+                             uint32_t b64_length, void *grid, void *memory, uint32_t memory_size,
                              uint16_t *full, uint16_t *half)
 {
     TagReader reader = {.source = source, .size = size, .tags = NULL};
@@ -523,5 +523,5 @@ bool tags_decode_ogg_picture(ByteSource source, uint32_t size, uint32_t b64_offs
         .offset = 0,
         .length = data_len,
     };
-    return cover_image_decode(image, memory, memory_size, full, half) == COVER_IMAGE_OK;
+    return cover_image_decode(image, grid, memory, memory_size, full, half) == COVER_IMAGE_OK;
 }

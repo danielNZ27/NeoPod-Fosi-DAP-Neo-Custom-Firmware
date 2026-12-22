@@ -225,7 +225,7 @@ Host builds run under UndefinedBehaviorSanitizer. AddressSanitizer is opt-in (`E
 - **Image rules,** enforced by the linker script and the builder:
   - `.data` holds only the 8-byte entry vector; no initialised mutable globals.
   - Code stays below the row-0 end (`0x030771D4`).
-  - `.bss` ends below `0x0304C000`.
+  - `.data`, `.bss` and `.noinit` end below `0x0304A200`. Data RAM is documented up to `0x0304C000`, but a Neo build whose `.bss` ended at `0x0304B51C` did not start.
   - Nothing loaded is left out of the image.
 - **Run model:** the main loop polls the drivers; the 1 ms SysTick interrupt keeps time and runs the stall watch (see below). The display driver samples the keys before and after every strip it pushes, so key presses aren't missed during slow frames.
 - **Storage:** `board/mmc` drives the DW-MMC controller (commands, polled single- and multi-block reads and writes, CMD12, the card clock); `board/sd` and `board/emmc` write through `device/card_write` and `board/sd` powers the SD slot and checks card detect. `board/emmc` starts internal storage (8-bit bus at 24 MHz) on first use and refuses any write outside what `emmc_layout` allows. The file HAL mounts the card (FAT16, FAT32 or exFAT) on the first open and can hold 8 files open at once. Writes go in place or through `fat_reserve` (see Settings and favorites).

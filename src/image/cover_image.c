@@ -22,12 +22,14 @@ static CoverImageResult decode_any(ImageReader *reader, ImageArena *arena, Cover
     return reader->failed ? COVER_IMAGE_CORRUPT : COVER_IMAGE_UNSUPPORTED;
 }
 
-CoverImageResult cover_image_decode(ImageSource source, void *memory, uint32_t size, uint16_t *full,
+CoverImageResult cover_image_decode(ImageSource source, CoverGrid *grid, void *memory,
+                                    uint32_t size, uint16_t *full,
                                     uint16_t *half)
 {
     ImageArena arena = image_arena_make(memory, size);
     ImageReader reader;
-    CoverImage image = {.grid = image_arena_take(&arena, sizeof(CoverGrid)),
+    CoverImage image = {.grid = grid != NULL ? grid
+                                             : image_arena_take(&arena, sizeof(CoverGrid)),
                         .color = COVER_COLOR_GRAY};
     if (image.grid == NULL || !image_reader_init(&reader, source, &arena)) {
         return COVER_IMAGE_NO_MEMORY;
