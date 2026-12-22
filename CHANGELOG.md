@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.8.4 — 2026-12-22
+
+Firmware image: `DP3_V184.IMG`. Production package: `NeoPod-v1.8.4.zip`.
+
+- Rebase the image on Fosi stock V1.62 (`assets/DP3_V162-stock.img`, build date 2026-11-17) instead of V1.37. The NeoPod program is the v1.8.3 build with only its version text changed; the SD companions are identical.
+- Derive the position of the embedded companion copies from the stock header. V1.62 moved the end of the stock payload from `0xC94000` to `0xCB8000`, so the old fixed overlay offset would have overwritten stock data.
+- Stamp images with the real build date and refuse one that is not newer than the stock base. When the two firmware slots differ, stock start-up code prefers the newer date; the old fixed 2026-11-01 stamp would have lost to V1.62.
+- `tools/build_neo_image.py` gains `--base`, `--date`, and `--from-image` for moving a compiled build to another stock base.
+- Stock V1.62's own changes (they include a second wheel decoder and a volume step option) are not part of NeoPod, because NeoPod replaces the stock main program. Its SD/eMMC controller driver is unchanged from V1.37.
+
+**Upgrade:** extract the complete ZIP and flash `DP3_V184.IMG` with `flash-neo.exe` or `python flash-neo.py DP3_V184.IMG`. Not yet tested on hardware.
+
 ## v1.8.2 — 2026-11-01
 
 Firmware image: `DP3_V182.IMG`. Production package: `NeoPod-v1.8.2.zip`.
