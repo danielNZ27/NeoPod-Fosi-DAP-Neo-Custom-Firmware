@@ -44,9 +44,9 @@
 
 ### Method 1: First-Time Install (From Stock Firmware)
 
-1. Extract the [complete v1.8.2 package](release/NeoPod-v1.8.2.zip), including **`DP3_V182.IMG`** and **`sd-card/.echo/`**.
+1. Extract the [complete v1.8.4 package](release/NeoPod-v1.8.4.zip), including **`DP3_V184.IMG`** and **`sd-card/.echo/`**.
 2. Connect your DAP Neo to your computer via USB-C and power it on.
-3. Place **`DP3_V182.IMG`** directly in the root directory of the player's **Internal Storage**.
+3. Place **`DP3_V184.IMG`** directly in the root directory of the player's **Internal Storage**.
 4. Copy the entire **`.echo`** directory to the root directory of your **MicroSD Card** (resulting in `[SD Card]:/.echo/neo_*.bin`).
 5. Safely unmount and disconnect the USB cable.
 6. The stock bootloader will automatically detect the image and flash NeoPod.
@@ -58,14 +58,14 @@
 
 You can flash new firmware images directly using the Rockchip bootloader interface without reverting to stock:
 
-1. Extract the [complete v1.8.2 package](release/NeoPod-v1.8.2.zip). Before recovery, select USB Storage mode in the player's settings, then unplug USB and power off (hold **Power** for 5 seconds).
+1. Extract the [complete v1.8.4 package](release/NeoPod-v1.8.4.zip). Before recovery, select USB Storage mode in the player's settings, then unplug USB and power off (hold **Power** for 5 seconds).
 2. Hold **VOL +**, **VOL -**, and **Center / OK** simultaneously (leave **Power** untouched).
 3. Connect the USB-C cable to your computer while holding the three buttons; release after 3–5 seconds. The screen will remain black in Rockusb recovery mode.
-4. Open the included **flash-neo.exe** (Windows) or **flash-neo.app** (macOS), choose **DP3_V182.IMG**, and follow its three pages. The recovery indicator turns green only for a live recovery connection; the app does not enter recovery automatically. The Python CLI remains supported from the extracted folder:
+4. Open the included **flash-neo.exe** (Windows) or **flash-neo.app** (macOS), choose **DP3_V184.IMG**, and follow its three pages. The recovery indicator turns green only for a live recovery connection; the app does not enter recovery automatically. The Python CLI remains supported from the extracted folder:
    ```
-   python flash-neo.py DP3_V182.IMG
+   python flash-neo.py DP3_V184.IMG
    ```
-   On macOS, run `python3 flash-neo.py DP3_V182.IMG` after `brew install libusb`.
+   On macOS, run `python3 flash-neo.py DP3_V184.IMG` after `brew install libusb`.
 5. Keep USB connected. Both tools validate the matching manifest, flash both slots, try normal reset (0) first, and copy/read-verify all six matching MicroSD companions. Existing settings, library, artwork and saved Bluetooth devices are preserved. No rescan is needed.
 6. Select **Safely eject** in the GUI, or press Enter in the CLI at completion. If reboot stalls, press the pinhole reset once while the tool waits; no repeat flash is needed. For companion-only recovery, use the GUI's **Finish SD companions only** mode or CLI `--sync-only`.
 
@@ -125,7 +125,7 @@ python -m venv .venv-flasher
 ./build-neopod.ps1
 ```
 
-The build writes `release/DP3_V182.IMG`, matching companions and manifests, both flash tools, a verified package in `build/NeoPod-v1.8.2/`, and `release/NeoPod-v1.8.2.zip`. Production explicitly disables jack diagnostic mode. Both updater formats are maintained from the same flashing engine.
+The build writes `release/DP3_V184.IMG`, matching companions and manifests, both flash tools, a verified package in `build/NeoPod-v1.8.4/`, and `release/NeoPod-v1.8.4.zip`. Production explicitly disables jack diagnostic mode. Both updater formats are maintained from the same flashing engine.
 
 ---
 
